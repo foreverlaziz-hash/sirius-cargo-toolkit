@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1A2742">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cargo Toolkit">
+<title>SIRIUS Cargo Toolkit — CBM · Container Fit · ULD Build-up</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<style>
+:root{
+  --bg:#F3F5FA; --panel:#FFFFFF; --panel2:#F7F9FD; --line:#DFE5F0; --line2:#C3CDE0;
+  --ink:#1A2742; --dim:#5D6C8C; --faint:#94A1BB;
+  --amber:#C77F00; --amber-deep:#9E6400; --sea:#0E9C96; --air:#2F6FD6;
+  --red:#D64545; --green:#1F9D55;
+  --btnbg:#1A2742; --btnink:#FFFFFF; --btnhover:#C77F00;
+  --navactive:#F5A623; --navink:#221703;
+  --shadow:0 1px 3px rgba(20,30,60,.07), 0 4px 14px rgba(20,30,60,.05);
+  --disp:"Bahnschrift SemiCondensed","Bahnschrift","Arial Narrow",Arial,sans-serif;
+  --body:"Segoe UI",system-ui,Arial,sans-serif;
+  --mono:"Cascadia Mono","Consolas",monospace;
+}
+[data-theme="dark"]{
+  --bg:#0D1220; --panel:#141B2D; --panel2:#1A2338; --line:#26314D; --line2:#33405f;
+  --ink:#E9EEF8; --dim:#8FA0BF; --faint:#5B6A88;
+  --amber:#FFB454; --amber-deep:#E08A00; --sea:#3BC9C3; --air:#7FB1FF;
+  --red:#FF7A70; --green:#5FD68A;
+  --btnbg:#FFB454; --btnink:#161006; --btnhover:#E08A00;
+  --navactive:#FFB454; --navink:#161006;
+  --shadow:none;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);min-height:100vh;
+  background-image:radial-gradient(1200px 500px at 80% -10%, rgba(255,180,84,.05), transparent 60%);}
+::selection{background:var(--amber);color:#101623}
+
+/* ===== header (waybill style) ===== */
+header{border-bottom:2px solid var(--amber);padding:14px 22px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand h1{font-family:var(--disp);font-weight:600;font-size:1.65rem;letter-spacing:.14em;text-transform:uppercase;line-height:1}
+.brand h1 .accent{color:var(--amber)}
+.brand .sub{font-family:var(--mono);font-size:.68rem;color:var(--dim);letter-spacing:.08em;margin-top:4px;text-transform:uppercase}
+.head-right{display:flex;align-items:center;gap:10px}
+.head-right .stamp{font-family:var(--mono);font-size:.66rem;color:var(--faint);border:1px dashed var(--line2);padding:4px 10px;letter-spacing:.06em;text-transform:uppercase}
+button.ghost{background:none;border:1px solid var(--line2);color:var(--dim);font-family:var(--mono);font-size:.7rem;padding:5px 11px;cursor:pointer;letter-spacing:.05em}
+button.ghost:hover{color:var(--ink);border-color:var(--amber)}
+
+/* ===== nav tabs (cargo tags) ===== */
+nav{display:flex;gap:8px;padding:14px 22px 0;flex-wrap:wrap}
+nav button{position:relative;background:var(--panel);border:1px solid var(--line);color:var(--dim);
+  font-family:var(--disp);font-size:.92rem;letter-spacing:.09em;text-transform:uppercase;
+  padding:10px 18px 10px 30px;cursor:pointer;clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);}
+nav button::before{content:"";position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  width:7px;height:7px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 1.5px var(--faint)}
+nav button:hover{color:var(--ink)}
+nav button.active{background:var(--navactive);color:var(--navink);border-color:var(--navactive);font-weight:600}
+nav button.active::before{box-shadow:0 0 0 1.5px var(--navink)}
+
+main{padding:18px 22px 60px;max-width:1240px;margin:0 auto}
+section.tab{display:none}
+section.tab.active{display:block;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ===== layout / cards ===== */
+.cols{display:grid;grid-template-columns:minmax(340px,5fr) minmax(380px,7fr);gap:16px;align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px 16px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{font-family:var(--disp);font-size:.85rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);
+  display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.hint{font-size:.78rem;color:var(--dim);line-height:1.5;margin:6px 0 10px}
+label.f{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+input[type=number],input[type=text],select,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  font-family:var(--mono);font-size:.85rem;padding:7px 9px;width:100%;outline:none;border-radius:5px}
+select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:26px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+input:hover,select:hover{border-color:var(--line2)}
+input:focus,select:focus,textarea:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(199,127,0,.12)}
+input[type=number]{-moz-appearance:textfield}
+td select{padding-right:20px;background-position:calc(100% - 10px) 50%,calc(100% - 6px) 50%}
+textarea{resize:vertical;line-height:1.6}
+/* grid/flex children default to min-width:auto and refuse to shrink below their
+   content (e.g. a long <select> option) — this is what causes sideways scroll */
+.cols>*,.grid>*,.row>*{min-width:0}
+select,input,textarea{max-width:100%}
+.grid{display:grid;gap:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:640px){.g4,.g5{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.primary{background:var(--btnbg);color:var(--btnink);border:none;font-family:var(--disp);font-weight:600;font-size:.9rem;
+  letter-spacing:.1em;text-transform:uppercase;padding:10px 22px;cursor:pointer}
+button.primary:hover{background:var(--btnhover);color:#fff}
+button.mini{background:var(--panel2);border:1px solid var(--line2);color:var(--dim);font-family:var(--mono);font-size:.68rem;
+  padding:5px 10px;cursor:pointer;letter-spacing:.04em}
+button.mini:hover{color:var(--ink);border-color:var(--amber)}
+.savebar{display:flex;gap:6px;margin-top:12px;align-items:stretch}
+.savebar input{flex:1;font-size:.78rem}
+.savebar button{white-space:nowrap;padding:5px 12px}
+.check{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--dim);cursor:pointer;user-select:none}
+.check input{width:auto;accent-color:var(--amber)}
+
+/* ===== results ===== */
+.big{font-family:var(--disp);font-size:2.5rem;font-weight:600;line-height:1;letter-spacing:.02em}
+.big small{font-size:1rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
+.stats .st{background:var(--panel2);padding:9px 11px}
+.stats .st .v{font-family:var(--mono);font-size:1.02rem;font-weight:600}
+.stats .st .k{font-family:var(--mono);font-size:.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+.stats .st .v .u{font-size:.68rem;color:var(--dim);font-weight:400}
+.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.note{font-family:var(--mono);font-size:.7rem;line-height:1.65;color:var(--dim);border-left:2px solid var(--line2);padding:2px 0 2px 10px;margin-top:10px}
+.note b{color:var(--ink)}
+.notice{font-size:.76rem;padding:8px 11px;border:1px solid var(--line);margin-top:10px;line-height:1.5}
+.notice.bad{border-color:var(--red);color:var(--red)}
+.notice.warn{border-color:var(--amber);color:var(--amber)}
+canvas.iso{width:100%;height:360px;display:block;background:var(--panel2);border:1px solid var(--line);margin-top:12px;cursor:grab;touch-action:pan-y}
+canvas.iso:active{cursor:grabbing}
+.viewbar{display:none;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.viewbar button{background:var(--panel2);border:1px solid var(--line2);color:var(--dim);font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;padding:4px 12px;cursor:pointer;text-transform:uppercase}
+.viewbar button:hover{color:var(--ink);border-color:var(--amber)}
+.viewbar button.on{background:var(--btnbg);color:var(--btnink);border-color:var(--btnbg)}
+.viewbar .vhint{font-family:var(--mono);font-size:.62rem;color:var(--faint);margin-left:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.legend span{font-family:var(--mono);font-size:.66rem;color:var(--dim);display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;display:inline-block}
+
+/* ===== tables ===== */
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem}
+th{font-size:.6rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:400;text-align:left;
+  padding:5px 7px;border-bottom:1px solid var(--line2)}
+td{padding:4px 7px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{padding:4px 6px;font-size:.76rem}
+td.num,th.num{text-align:right}
+table.tight{table-layout:fixed}
+table.tight th{padding:4px 3px;font-size:.56rem}
+table.tight td{padding:3px 3px}
+table.tight td input,table.tight td select{padding:4px 3px;font-size:.73rem;width:100%}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:5px;
+  font-family:var(--mono);font-weight:700;font-size:.72rem;color:#1a1305;flex:0 0 auto}
+.chipcell{text-align:center;padding-left:2px!important;padding-right:2px!important}
+tr.total td{border-top:2px solid var(--amber);border-bottom:none;font-weight:600;padding-top:8px}
+.del{color:var(--faint);cursor:pointer;background:none;border:none;font-size:.85rem;padding:2px 5px}
+.del:hover{color:var(--red)}
+.scroll-x{overflow-x:auto}
+
+footer{border-top:1px solid var(--line);margin-top:30px;padding:14px 22px;font-family:var(--mono);font-size:.64rem;color:var(--faint);
+  letter-spacing:.05em;line-height:1.7}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--amber);color:#161006;
+  font-family:var(--disp);letter-spacing:.08em;text-transform:uppercase;font-weight:600;font-size:.8rem;
+  padding:10px 22px;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+/* ================= MOBILE / TABLET ================= */
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  html{font-size:14px}
+  header{padding:12px 14px 9px;gap:10px}
+  .brand h1{font-size:1.3rem;letter-spacing:.1em}
+  .brand .sub{font-size:.57rem}
+  .head-right .stamp{display:none}
+  nav{padding:10px 12px 0;gap:5px}
+  nav button{font-size:.73rem;padding:9px 11px 9px 23px;letter-spacing:.04em;flex:1 1 44%}
+  nav button::before{left:9px;width:6px;height:6px}
+  main{padding:14px 12px 46px}
+  .card{padding:13px 12px 15px;margin-bottom:12px}
+  .card h2{font-size:.78rem;letter-spacing:.11em}
+  .g3,.g4,.g5{grid-template-columns:1fr 1fr}
+  .big{font-size:1.8rem}
+  .big small{font-size:.8rem;display:block;margin-top:5px}
+  .stats{grid-template-columns:1fr 1fr}
+  canvas.iso{height:265px}
+  .note,.hint{font-size:.75rem}
+  /* comfortable touch targets; 16px stops iOS zooming on focus */
+  input[type=number],input[type=text],select,textarea{font-size:16px;padding:9px 10px}
+  select{padding-right:28px}
+  button.primary{padding:12px 20px;width:100%;text-align:center}
+  button.mini{padding:9px 13px;font-size:.72rem}
+  .row{gap:8px}
+  .savebar{flex-wrap:wrap}
+  .savebar input{flex:1 1 100%}
+  .savebar button{flex:1 1 40%;padding:9px 10px}
+  .viewbar{gap:5px}
+  .viewbar button{flex:1 1 auto;padding:8px 10px}
+  .viewbar .vhint{flex:1 1 100%;margin-left:0;text-align:center}
+  .legend{gap:9px}
+  footer{padding:12px 14px;font-size:.6rem}
+
+  /* data tables collapse into stacked cards — no side-scrolling on a phone */
+  table.tight,table.rep{display:block;table-layout:auto}
+  table.tight colgroup,table.rep colgroup,
+  table.tight thead,table.rep thead,
+  table.tight tr.hrow,table.rep tr.hrow{display:none}
+  table.tight tbody,table.rep tbody{display:block}
+  table.tight tr,table.rep tr{display:block;position:relative;background:var(--panel2);
+    border:1px solid var(--line);border-radius:9px;margin-bottom:9px;padding:10px 34px 8px 38px}
+  table.tight td,table.rep td{display:flex;align-items:center;justify-content:space-between;
+    gap:10px;border:none;padding:3px 0;text-align:left!important}
+  table.tight td::before,table.rep td::before{content:attr(data-label);flex:0 0 auto;
+    font-family:var(--mono);font-size:.63rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+  table.tight td input,table.tight td select{width:auto;flex:1 1 55%;max-width:60%;text-align:right;
+    font-size:16px;padding:8px 9px}
+  table.tight td select{padding-right:26px}
+  table.tight td select{text-align:left}
+  table.tight td[data-label="Keep upright"] input{flex:0 0 auto;transform:scale(1.25)}
+  table.tight td.chipcell,table.rep td.chipcell{position:absolute;top:10px;left:9px;padding:0;display:block}
+  table.tight td.delcell,table.rep td.delcell{position:absolute;top:7px;right:5px;padding:0;display:block}
+  table.tight td.chipcell::before,table.rep td.chipcell::before,
+  table.tight td.delcell::before,table.rep td.delcell::before{content:none}
+  table.tight td.delcell .del{font-size:1.1rem;padding:5px 9px}
+  table.tight .chip,table.rep .chip{width:24px;height:24px;font-size:.78rem}
+  table.rep tr{padding:10px 10px 8px 40px}
+  table.rep td:empty{display:none}
+}
+@media (max-width:400px){
+  .g3,.g4,.g5{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  nav button{flex:1 1 100%}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ============ MOBILE ============ */
+@media(max-width:760px){
+  html{font-size:14px}
+  header{padding:12px 14px 8px;flex-direction:column;align-items:flex-start;gap:8px}
+  .brand h1{font-size:1.4rem}
+  .head-right{width:100%;justify-content:space-between}
+  nav{padding:12px 12px 0;gap:6px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+  nav button{flex:0 0 auto;font-size:.82rem;padding:9px 14px 9px 26px}
+  main{padding:14px 12px 48px}
+  .cols{grid-template-columns:1fr;gap:12px}
+  .card{padding:14px 12px 16px}
+  .big{font-size:2rem}
+  /* stat blocks: 2 per row on phones */
+  .stats{grid-template-columns:1fr 1fr}
+  /* fixed-layout grids collapse to single/double column */
+  .g3,.g4,.g5{grid-template-columns:1fr 1fr}
+  .savebar{flex-wrap:wrap}
+  .savebar input{flex:1 1 100%}
+  /* turn each editable table row into a card, label every field */
+  table.tight,table.tight tbody{display:block;table-layout:auto}
+  table.tight colgroup{display:none}
+  table.tight .hrow{display:none}
+  table.tight tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;
+    border:1px solid var(--line);border-radius:8px;padding:10px 10px 12px;margin-bottom:10px;position:relative;background:var(--panel2)}
+  table.tight td{display:flex;flex-direction:column;gap:3px;padding:0;border:none}
+  table.tight td::before{content:attr(data-label);font-family:var(--mono);font-size:.56rem;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--dim)}
+  table.tight td input,table.tight td select{width:100%;font-size:16px;padding:8px 8px}
+  table.tight td.chipcell{position:absolute;top:8px;right:8px;padding:0}
+  table.tight td.chipcell::before{content:""}
+  table.tight td.chipcell .chip{width:26px;height:26px;font-size:.82rem}
+  table.tight td[data-label="Description"],table.tight td[data-label="Name"]{grid-column:1 / -1;padding-right:34px}
+  table.tight td.delcell{position:absolute;bottom:10px;right:8px;padding:0}
+  table.tight td.delcell::before{content:""}
+  table.tight td.delcell .del{font-size:1.1rem;padding:4px 8px}
+  table.tight td[data-label="Weight is"],table.tight td[data-label="Keep upright"]{align-self:end}
+  /* result breakdown table → cards */
+  table.rep,table.rep tbody{display:block}
+  table.rep .hrow{display:none}
+  table.rep tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;border:1px solid var(--line);
+    border-radius:8px;padding:10px;margin-bottom:8px;background:var(--panel2)}
+  table.rep td{display:flex;flex-direction:column;gap:2px;padding:0;border:none;text-align:left!important}
+  table.rep td::before{content:attr(data-label);font-family:var(--mono);font-size:.56rem;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--dim)}
+  table.rep td.chipcell{position:absolute;top:8px;right:8px}
+  table.rep td.chipcell::before{content:""}
+  table.rep td[data-label="Item"]{grid-column:1 / -1;padding-right:34px}
+  table.rep td[data-label="Note"]{grid-column:1 / -1}
+  canvas.iso{height:300px}
+  .viewbar .vhint{flex-basis:100%;margin:4px 0 0}
+  footer{padding:12px 14px}
+  .toast{width:calc(100% - 40px);text-align:center}
+}
+@media(max-width:400px){
+  .stats{grid-template-columns:1fr}
+  .g3,.g4,.g5{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-theme="light">
+
+<header>
+  <div class="brand">
+    <h1>SIRIUS <span class="accent">CARGO</span> TOOLKIT</h1>
+    <div class="sub">CBM · Chargeable weight · Container fit · ULD build-up</div>
+  </div>
+  <div class="head-right">
+    <span class="stamp" id="dateStamp"></span>
+    <button class="ghost" id="themeBtn" title="Switch theme">◐ Theme</button>
+  </div>
+</header>
+
+<nav>
+  <button data-tab="t1" class="active">1 · CBM &amp; Chargeable</button>
+  <button data-tab="t2">2 · Container Fit</button>
+  <button data-tab="t3">3 · Mixed Load Plan</button>
+  <button data-tab="t4">4 · ULD Build-up (Air)</button>
+</nav>
+
+<main>
+
+<!-- ============ TAB 1 : CBM ============ -->
+<section class="tab active" id="t1">
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>Paste cargo details — any format</h2>
+        <p class="hint">Paste exactly what the shipper sent (WhatsApp / Telegram / e-mail). The parser reads dimensions, quantity and weight from messy text. Units cm / mm / m / inch, also Russian (см, кг, шт). One cargo line per row.</p>
+        <textarea id="t1text" rows="9" spellcheck="false" placeholder="Examples that all work:
+
+104 cm length * 39 cm width * 60 cm height * 17 PCS / 6000 / 166.67 = 4.137
+120x80x100cm x 10 plts GW 2500 kg
+SIZE: 55*35*40  QTY: 240 CTNS  each 8.5 kg
+1.2m x 0.8m x 1.44m  15 pallets"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="t1parse">Parse</button>
+          <button class="mini" id="t1example">Insert example</button>
+          <button class="mini" id="t1clear">Clear</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Settings</h2>
+        <div class="grid g2">
+          <div>
+            <label class="f">Volumetric divisor</label>
+            <select id="t1divisor">
+              <option value="6000" selected>Air — 1 : 6000 (× 166.67 kg/m³)</option>
+              <option value="5000">Courier — 1 : 5000 (× 200 kg/m³)</option>
+              <option value="3000">Road — 1 : 3000 (× 333 kg/m³)</option>
+            </select>
+          </div>
+          <div>
+            <label class="f">CBM rounding</label>
+            <select id="t1round">
+              <option value="up" selected>Round UP (freight practice)</option>
+              <option value="normal">Normal rounding</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Weight report details</h2>
+        <div class="grid g3">
+          <div><label class="f">REF</label><input type="text" id="t1ref" placeholder="e.g. DXB545283"></div>
+          <div><label class="f">Job card</label><input type="text" id="t1job" placeholder="e.g. JC-1042"></div>
+          <div><label class="f">Prepared by</label><input type="text" id="t1by" placeholder="name"></div>
+        </div>
+        <p class="hint" style="margin-top:8px">These appear on the downloadable PNG report (SIRIUS letterhead) — ready to attach to the job file or send to the client.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Cargo lines</h2>
+        <table id="t1table" class="tight"></table>
+        <div class="row" style="margin-top:10px">
+          <button class="mini" id="t1addrow">+ Add line manually</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Totals</h2>
+        <div class="stats" id="t1stats"></div>
+        <div class="note" id="t1note"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="t1png">Download PNG report</button>
+          <button class="mini" id="t1copy">Copy text summary</button>
+          <button class="mini" id="t1send3">Send lines → Mixed Load Plan</button>
+          <button class="mini" id="t1send4">Send lines → ULD Build-up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 2 : CONTAINER FIT ============ -->
+<section class="tab" id="t2">
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>Container</h2>
+        <label class="f">Preset</label>
+        <select id="t2preset"></select>
+        <div class="grid g3" style="margin-top:10px">
+          <div><label class="f">Length cm</label><input type="number" id="t2cL" step="0.1"></div>
+          <div><label class="f">Width cm</label><input type="number" id="t2cW" step="0.1"></div>
+          <div><label class="f">Height cm</label><input type="number" id="t2cH" step="0.1"></div>
+        </div>
+        <div class="grid g3" style="margin-top:10px">
+          <div><label class="f">Door W cm</label><input type="number" id="t2dW" step="0.1"></div>
+          <div><label class="f">Door H cm</label><input type="number" id="t2dH" step="0.1"></div>
+          <div><label class="f">Payload kg</label><input type="number" id="t2pay" step="1"></div>
+        </div>
+        <div class="savebar">
+          <input type="text" id="t2pname" placeholder="Name a custom container to save…">
+          <button class="mini" id="t2psave">★ Save</button>
+          <button class="mini" id="t2pdel">Delete</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Edit any dimension above, type a name and Save — your reusable presets appear in the dropdown on every tab.</p>
+      </div>
+      <div class="card">
+        <h2>Cargo unit (box / pallet)</h2>
+        <div class="grid g3">
+          <div><label class="f">Length cm</label><input type="number" id="t2iL" step="0.1" value="120"></div>
+          <div><label class="f">Width cm</label><input type="number" id="t2iW" step="0.1" value="80"></div>
+          <div><label class="f">Height cm</label><input type="number" id="t2iH" step="0.1" value="144"></div>
+        </div>
+        <div class="grid g3" style="margin-top:10px">
+          <div><label class="f">Weight/pc kg</label><input type="number" id="t2iWt" step="0.1" value="450"></div>
+          <div><label class="f">Qty to ship</label><input type="number" id="t2iQty" step="1" placeholder="blank = max"></div>
+          <div><label class="f">Max layers</label><input type="number" id="t2iStack" step="1" placeholder="blank = auto"></div>
+        </div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="t2iLock" checked> This way up (no tipping on side)</label>
+        <div class="row" style="margin-top:12px">
+          <button class="primary" id="t2calc">Calculate fit</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Result</h2>
+        <div id="t2result"><p class="hint">Enter cargo dimensions and press <b>Calculate fit</b>. The engine tests every allowed orientation and mixes them lane-by-lane to squeeze in the maximum — the same trick used to get 25 euro-pallets into a 40'.</p></div>
+        <canvas class="iso" id="t2canvas" style="display:none"></canvas>
+        <div class="legend" id="t2legend"></div>
+        <div class="row" id="t2pngRow" style="margin-top:12px;display:none"><button class="primary" id="t2png">Download PNG report</button></div>
+      </div>
+      <div class="card" id="t2multiCard" style="display:none">
+        <h2>How many containers?</h2>
+        <div class="scroll-x"><table id="t2multi"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 : MIXED LOAD ============ -->
+<section class="tab" id="t3">
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>Container</h2>
+        <label class="f">Preset</label>
+        <select id="t3preset"></select>
+        <div class="grid g5" style="margin-top:10px">
+          <div><label class="f">Length cm</label><input type="number" id="t3cL" step="0.1"></div>
+          <div><label class="f">Width cm</label><input type="number" id="t3cW" step="0.1"></div>
+          <div><label class="f">Height cm</label><input type="number" id="t3cH" step="0.1"></div>
+          <div><label class="f">Max stack H cm</label><input type="number" id="t3stackH" step="1"></div>
+          <div><label class="f">Payload kg</label><input type="number" id="t3pay" step="1"></div>
+        </div>
+        <p class="hint" style="margin-top:6px">Max stack H = how high cargo may realistically be stacked. Default is full container height; lower it (e.g. 220) for hand-stacked loose cartons.</p>
+        <div class="savebar">
+          <input type="text" id="t3pname" placeholder="Name a custom container to save…">
+          <button class="mini" id="t3psave">★ Save</button>
+          <button class="mini" id="t3pdel">Delete</button>
+        </div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="t3fleet" checked> If it overflows, continue into additional containers</label>
+      </div>
+      <div class="card">
+        <h2>Cargo list</h2>
+        <p class="hint">Different sizes together. Non-stackable cargo (machines, fragile) → set Max layers = 1. "Up" = must stay upright.</p>
+        <table id="t3table" class="tight"></table>
+        <div class="row" style="margin-top:10px">
+          <button class="mini" id="t3add">+ Add item</button>
+          <button class="mini" id="t3paste">⊞ Paste rows from a packing list</button>
+          <button class="primary" id="t3calc" style="margin-left:auto">Plan the load</button>
+        </div>
+        <div id="t3pastebox" style="display:none;margin-top:10px">
+          <p class="hint">One pallet/box per line, numbers in this order: <b>L W H Weight Qty</b>. Paste straight from Excel or type with spaces. Weight and Qty may be left out.</p>
+          <textarea id="t3pastetext" rows="7" spellcheck="false" placeholder="120  80   220  289.8  1&#10;115  100  220  368.4  1&#10;120  103  192  370.4  1"></textarea>
+          <div class="row" style="margin-top:6px">
+            <button class="primary" id="t3pasteimport">Import rows</button>
+            <button class="mini" id="t3pastecancel">Cancel</button>
+            <span class="hint" style="margin:0">Replaces the current list.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Load plan</h2>
+        <div id="t3result"><p class="hint">Add cargo items and press <b>Plan the load</b>. Larger units are loaded first from the front wall; smaller cargo fills the gaps and stacks on availability of width and height.</p></div>
+        <canvas class="iso" id="t3canvas" style="display:none"></canvas>
+        <div class="legend" id="t3legend"></div>
+        <div class="row" id="t3pngRow" style="margin-top:12px;display:none"><button class="primary" id="t3png">Download PNG report</button></div>
+        <div id="t3fleetOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 4 : ULD ============ -->
+<section class="tab" id="t4">
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2>ULD / aircraft pallet</h2>
+        <label class="f">Preset</label>
+        <select id="t4preset"></select>
+        <div class="grid g5" style="margin-top:10px">
+          <div><label class="f">Base L cm</label><input type="number" id="t4cL" step="0.1"></div>
+          <div><label class="f">Base W cm</label><input type="number" id="t4cW" step="0.1"></div>
+          <div><label class="f">Max H cm</label><input type="number" id="t4cH" step="0.1"></div>
+          <div><label class="f">Max gross kg</label><input type="number" id="t4gross" step="1"></div>
+          <div><label class="f">Tare kg</label><input type="number" id="t4tare" step="1"></div>
+        </div>
+        <div class="notice" id="t4contour" style="display:none">⚠ AKE (LD3) has an angled side — keep tall boxes away from the contoured corner. Figures here treat the usable space as rectangular; confirm overhang with the airline.</div>
+        <div class="savebar">
+          <input type="text" id="t4pname" placeholder="Name a custom ULD to save…">
+          <button class="mini" id="t4psave">★ Save</button>
+          <button class="mini" id="t4pdel">Delete</button>
+        </div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="t4fleet" checked> If it overflows, continue onto additional ULDs</label>
+      </div>
+      <div class="card">
+        <h2>Cargo list</h2>
+        <table id="t4table" class="tight"></table>
+        <div class="row" style="margin-top:10px">
+          <button class="mini" id="t4add">+ Add item</button>
+          <button class="mini" id="t4paste">⊞ Paste rows from a packing list</button>
+          <button class="primary" id="t4calc" style="margin-left:auto">Build up</button>
+        </div>
+        <div id="t4pastebox" style="display:none;margin-top:10px">
+          <p class="hint">One carton per line, numbers in this order: <b>L W H Weight Qty</b>. Paste straight from Excel or type with spaces.</p>
+          <textarea id="t4pastetext" rows="7" spellcheck="false" placeholder="60  40  40  12  25&#10;80  60  50  18  10"></textarea>
+          <div class="row" style="margin-top:6px">
+            <button class="primary" id="t4pasteimport">Import rows</button>
+            <button class="mini" id="t4pastecancel">Cancel</button>
+            <span class="hint" style="margin:0">Replaces the current list.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Build-up plan</h2>
+        <div id="t4result"><p class="hint">Add cartons and press <b>Build up</b>. The plan shows how many pieces fit inside the height contour, layer by layer, and checks the max gross weight of the ULD.</p></div>
+        <canvas class="iso" id="t4canvas" style="display:none"></canvas>
+        <div class="legend" id="t4legend"></div>
+        <div class="row" id="t4pngRow" style="margin-top:12px;display:none"><button class="primary" id="t4png">Download PNG report</button></div>
+        <div id="t4fleetOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  SIRIUS CARGO TOOLKIT — planning estimates only. Container &amp; ULD specs vary by owner, manufacturer and airline: every dimension above is editable — confirm final figures with the carrier / GHA.<br>
+  Volumetric: air 1:6000 (×166.67 kg/m³) · courier 1:5000 · road 1:3000 · sea LCL W/M 1 t = 1 m³. Packing results are strong heuristics (lane + strip mixing), not a guarantee of physical fit — allow lashing / dunnage space.
+</footer>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+"use strict";
+/* ================================================================
+   SIRIUS CARGO TOOLKIT — single file, no dependencies, offline.
+   ================================================================ */
+
+/* ---------- shared data ---------- */
+const CONTAINERS = {
+  "20GP":  {name:"20' GP (standard)", L:589.8,  W:235.2, H:239.3, dW:234.0, dH:228.0, pay:28180},
+  "40GP":  {name:"40' GP (standard)", L:1203.2, W:235.2, H:239.3, dW:234.0, dH:228.0, pay:26680},
+  "40HQ":  {name:"40' HQ (high cube)",L:1203.2, W:235.2, H:269.8, dW:234.0, dH:258.5, pay:26460},
+  "45HQ":  {name:"45' HQ (high cube)",L:1355.6, W:235.2, H:269.8, dW:234.0, dH:258.5, pay:27600},
+  "TRK":   {name:"13.6 m trailer (tautliner)", L:1360, W:246, H:270, dW:246, dH:270, pay:24000},
+  "CUSTOM":{name:"Custom …", L:0, W:0, H:0, dW:0, dH:0, pay:0}
+};
+const ULDS = {
+  "PMC_LD": {name:"PMC / P6P — 96×125″, lower deck (H 160)", L:317.5, W:243.8, H:160, gross:6804, tare:120},
+  "PMC_MD": {name:"PMC / P6P — 96×125″, main deck (H 244)",  L:317.5, W:243.8, H:244, gross:6804, tare:120},
+  "PMC_HI": {name:"PMC — 96×125″, freighter contour (H 300)",L:317.5, W:243.8, H:300, gross:6804, tare:120},
+  "PMD":    {name:"PMD — 96×125″ pallet (H 244)",            L:317.5, W:243.8, H:244, gross:6804, tare:130},
+  "PAG":    {name:"PAG / P1P — 88×125″ (H 160)",             L:317.5, W:224.8, H:160, gross:6033, tare:110},
+  "PLA":    {name:"PLA — half pallet 60×125″ (H 160)",       L:317.5, W:153.4, H:160, gross:3175, tare:100},
+  "AKE":    {name:"AKE / LD3 container (contoured)",         L:150,   W:145,   H:152, gross:1588, tare:82},
+  "CUSTOM": {name:"Custom …", L:0, W:0, H:0, gross:0, tare:0}
+};
+const PALETTE = ["#FFB454","#7FB1FF","#3BC9C3","#E38BD4","#5FD68A","#FF7A70","#C9C25A","#9A8CFF"];
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2)=> (isFinite(n)? n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}) : "—");
+const fmt0 = n => (isFinite(n)? Math.round(n).toLocaleString("en-US") : "—");
+const ceil3 = n => Math.ceil(n*1000-1e-9)/1000;
+
+/* ---------- persistence ---------- */
+const store = {
+  load(){ try{ return JSON.parse(localStorage.getItem("siriusCargo")||"{}"); }catch(e){ return {}; } },
+  save(patch){ try{ const s=this.load(); Object.assign(s,patch); localStorage.setItem("siriusCargo", JSON.stringify(s)); }catch(e){} }
+};
+
+/* ================================================================
+   PARSER — messy cargo text → structured rows
+   ================================================================ */
+function normalizeNum(s){
+  s = s.trim();
+  if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return parseFloat(s.replace(/,/g,""));
+  return parseFloat(s.replace(",","."));
+}
+const UNIT_WORDS = {
+  qty:["pcs","pc","ctn","ctns","carton","cartons","box","boxes","case","cases","plt","plts","pallet","pallets","шт","мест","кор","units","unit","колли","colli"],
+  wt:["kg","kgs","кг"], wtT:["t","ton","tons","тонн"], wtG:["g","gr"],
+  len:{"cm":"cm","см":"cm","mm":"mm","мм":"mm","m":"m","м":"m","in":"in","inch":"in","\"":"in","″":"in"}
+};
+const TOKEN_RE = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)\s*(pcs|pc|ctns|ctn|cartons|carton|boxes|box|cases|case|plts|plt|pallets|pallet|шт|мест|кор|units|unit|colli|колли|kgs|kg|кг|tons|ton|т|cm|см|mm|мм|in|inch|"|″|m|м)?(?![\d.])/giu;
+
+function parseLine(raw){
+  let line = raw.trim();
+  if(!line) return null;
+  const name = (line.match(/^[^\d]{2,40}?(?=[\d(])/u)||[""])[0].replace(/[:\-–—*]+\s*$/,"").trim();
+  line = line.split("=")[0];                       // drop "= result"
+  // strip ONLY volumetric divisors/multipliers (/6000 /166.67); keep qty like "/50 boxes" or "/2"
+  const QW="(?!\\s*(?:pcs|pc|ctns?|cartons?|boxes|box|cases?|plts?|pallets?|units?|colli|колли|шт|мест|кор))";
+  line = line.replace(new RegExp("\\/\\s*(6000|5000|4000|3000|2000|1000|166\\.67|166\\.66|166|333\\.33|333|250|200)(?![\\d.])"+QW,"g")," ");
+  line = line.replace(/\//g," ");                  // remaining slashes → spaces so "/50 boxes" and "/2" parse
+  const lower = raw.toLowerCase();
+  const toks = [...line.matchAll(TOKEN_RE)];
+  let dims=[], unit=null, qty=null, wt=null;
+  for(const t of toks){
+    const val = normalizeNum(t[1]);
+    const u = (t[2]||"").toLowerCase();
+    if(!isFinite(val)) continue;
+    if(UNIT_WORDS.qty.includes(u)){ if(qty==null) qty = Math.round(val); }
+    else if(UNIT_WORDS.wt.includes(u)){ wt = (wt==null?0:wt)+val; }
+    else if(UNIT_WORDS.wtT.includes(u)||u==="т"){ wt = (wt==null?0:wt)+val*1000; }
+    else if(u in UNIT_WORDS.len){ if(dims.length<3){ dims.push(val); unit = unit||UNIT_WORDS.len[u]; } }
+    else { // bare number
+      if(dims.length<3) dims.push(val);
+      else if(qty==null && val>0 && val<1e6 && Math.abs(val-Math.round(val))<1e-9) qty = Math.round(val);
+    }
+  }
+  if(!dims.length && qty==null && wt==null) return null;
+  // unit inference
+  if(dims.length===3 && !unit){
+    const mx = Math.max(...dims);
+    unit = mx<=15 ? "m" : (mx>=1000 ? "mm" : "cm");
+  }
+  const wtEach = /each|per\s|\/\s*(pc|ctn|box|шт)|за\s*шт/.test(lower);
+  return {name, dims, unit:unit||"cm", qty, wt, wtEach};
+}
+function parseCargoText(text){
+  const rows=[];
+  for(const raw of text.split(/\n/)){
+    const p = parseLine(raw);
+    if(!p) continue;
+    if(p.dims.length===3){
+      rows.push({name:p.name||("Item "+(rows.length+1)), L:p.dims[0], W:p.dims[1], H:p.dims[2],
+                 unit:p.unit, qty:p.qty??1, wt:p.wt, wtEach:p.wtEach});
+    }else if(rows.length){ // merge orphan qty / weight lines into previous row
+      const last = rows[rows.length-1];
+      if(p.qty!=null && (last.qty==null||last.qty===1)) last.qty = p.qty;
+      if(p.wt!=null && last.wt==null){ last.wt=p.wt; last.wtEach=p.wtEach; }
+    }
+  }
+  return rows;
+}
+const TO_CM = {cm:1, mm:0.1, m:100, in:2.54};
+
+/* ================================================================
+   PACKING ENGINES
+   ================================================================ */
+function orientationsOf(L,W,H,lock){
+  const list = lock
+    ? [[L,W,H],[W,L,H]]
+    : [[L,W,H],[W,L,H],[L,H,W],[H,L,W],[W,H,L],[H,W,L]];
+  const seen={}, out=[];
+  for(const [l,w,h] of list){ const k=l+"|"+w+"|"+h; if(!seen[k]){seen[k]=1; out.push({l,w,h});} }
+  return out;
+}
+/* DP: compose a span (mm) out of lane/strip options, maximizing piece count */
+function dpCompose(spanMM, options){
+  const T = Math.max(0, Math.round(spanMM));
+  const dp = new Array(T+1).fill(0), pick = new Array(T+1).fill(null);
+  for(let w=1; w<=T; w++){
+    dp[w]=dp[w-1]; pick[w]=null;
+    for(let i=0;i<options.length;i++){
+      const s = options[i].sizeMM;
+      if(s>0 && s<=w && options[i].count>0 && dp[w-s]+options[i].count>dp[w]){
+        dp[w]=dp[w-s]+options[i].count; pick[w]=i;
+      }
+    }
+  }
+  const chosen=[]; let w=T;
+  while(w>0){ if(pick[w]==null){w--;} else {chosen.push(options[pick[w]]); w-=options[pick[w]].sizeMM;} }
+  return {count:dp[T], chosen:chosen.reverse()};
+}
+/* Single-SKU best fit: mixes orientations lane-wise (across width) and
+   strip-wise (along length), takes the better decomposition. */
+function fitSingle(cont, item){
+  const stk = o => {
+    const byH = Math.floor((cont.H+1e-9)/o.h);
+    return Math.max(0, Math.min(item.maxStack||Infinity, byH));
+  };
+  const os = orientationsOf(item.L,item.W,item.H,item.lock)
+    .map(o=>({...o, stack:stk(o)}))
+    .filter(o=>o.stack>=1 && o.l<=cont.L+1e-9 && o.w<=cont.W+1e-9);
+  if(!os.length) return {count:0, reason:"Unit is larger than the container interior in every allowed orientation."};
+
+  const laneOpts = os.map(o=>({sizeMM:Math.round(o.w*10), count:Math.floor((cont.L+1e-9)/o.l)*o.stack, o, mode:"lane"}));
+  const stripOpts= os.map(o=>({sizeMM:Math.round(o.l*10), count:Math.floor((cont.W+1e-9)/o.w)*o.stack, o, mode:"strip"}));
+  const A = dpCompose(cont.W*10, laneOpts);
+  const B = dpCompose(cont.L*10, stripOpts);
+  const useLanes = A.count>=B.count;
+  const best = useLanes? A : B;
+
+  // door pass check
+  let doorOK = true;
+  if(cont.dW){
+    const dOs = orientationsOf(item.L,item.W,item.H,item.lock);
+    doorOK = dOs.some(o=> (o.w<=cont.dW && o.h<=cont.dH) || (o.l<=cont.dW && o.h<=cont.dH));
+  }
+  // build placements
+  const boxes=[]; const lanes=[];
+  let off=0;
+  for(const opt of best.chosen){
+    const o = opt.o;
+    const dir=Math.abs(o.l-item.L)<1e-9?"x":Math.abs(o.w-item.L)<1e-9?"y":"z";
+    if(useLanes){
+      const n = Math.floor((cont.L+1e-9)/o.l);
+      lanes.push({o, n, stack:o.stack, width:o.w, mode:"lane", off});
+      for(let i=0;i<n;i++) for(let s=0;s<o.stack;s++)
+        boxes.push({x:i*o.l, y:off, z:s*o.h, l:o.l, w:o.w, h:o.h, ci:lanes.length-1, dir});
+      off += o.w;
+    }else{
+      const n = Math.floor((cont.W+1e-9)/o.w);
+      lanes.push({o, n, stack:o.stack, width:o.l, mode:"strip", off});
+      for(let i=0;i<n;i++) for(let s=0;s<o.stack;s++)
+        boxes.push({x:off, y:i*o.w, z:s*o.h, l:o.l, w:o.w, h:o.h, ci:lanes.length-1, dir});
+      off += o.l;
+    }
+  }
+  let geo = best.count;
+  let capacity = geo, capReason=null;           // capacity of ONE container
+  if(item.wt>0 && cont.pay>0){
+    const byWt = Math.floor(cont.pay/item.wt);
+    if(byWt<capacity){ capacity=byWt; capReason="weight"; }
+  }
+  const cap = (item.qty>0)? Math.min(item.qty, capacity) : capacity; // pcs shown/loaded
+  boxes.sort((a,b)=> (a.z-b.z)||(a.x-b.x)||(a.y-b.y));
+  const shown = boxes.slice(0,cap);
+  const vol = item.L*item.W*item.H/1e6;
+  return {count:cap, capacity, geo, capReason, doorOK, lanes, boxes:shown,
+          util: cap*vol/(cont.L*cont.W*cont.H/1e6),
+          weight: item.wt>0? cap*item.wt : null, vol: cap*vol, useLanes};
+}
+/* Multi-SKU heuristic: big first, strips along length, leftover width re-used */
+function packMulti(cont, items){
+  const strips=[]; const boxes=[]; const report=[];
+  let cursor=0, totWt=0, totVol=0, weightHit=false;
+  const sorted=[...items].filter(i=>i.qty>0 && i.L>0&&i.W>0&&i.H>0)
+    .sort((a,b)=> b.L*b.W*b.H - a.L*a.W*a.H);
+  const SH = (cont.stackH>0)? Math.min(cont.stackH, cont.H) : cont.H;
+  for(const it of sorted){
+    let rem = it.qty;
+    const vol = it.L*it.W*it.H/1e6;
+    const stk = o => Math.max(0, Math.min(it.maxStack||Infinity, Math.floor((SH+1e-9)/o.h)));
+    const os = orientationsOf(it.L,it.W,it.H,it.lock).map(o=>({...o, stack:stk(o)}))
+      .filter(o=>o.stack>0 && o.l<=cont.L+1e-9 && o.w<=cont.W+1e-9);
+    if(!os.length){ report.push({it, placed:0, rem, note:"does not fit this container"}); continue; }
+    const canAdd = ()=> !(it.wt>0 && cont.pay>0 && totWt+it.wt>cont.pay+1e-9);
+    const put=(x,y,z,o)=>{ const dir=Math.abs(o.l-it.L)<1e-9?"x":Math.abs(o.w-it.L)<1e-9?"y":"z";
+      boxes.push({x,y,z,l:o.l,w:o.w,h:o.h,id:it.id,dir}); rem--; totWt+=it.wt||0; totVol+=vol; };
+    // fill leftover width of existing strips
+    for(const s of strips){
+      if(rem<=0) break;
+      const availW = cont.W - s.usedW;
+      let best=null,bestN=0;
+      for(const o of os) if(o.l<=s.depth+1e-9 && o.w<=availW+1e-9){
+        const n=Math.floor((availW+1e-9)/o.w)*o.stack; if(n>bestN){bestN=n;best=o;}
+      }
+      if(best){
+        const cols=Math.floor((availW+1e-9)/best.w); let placed=0;
+        outer: for(let c=0;c<cols;c++) for(let z=0;z<best.stack;z++){
+          if(rem<=0) break outer;
+          if(!canAdd()){ weightHit=true; break outer; }
+          put(s.x, s.usedW+c*best.w, z*best.h, best); placed++;
+        }
+        s.usedW += Math.ceil(placed/best.stack)*best.w;
+      }
+      if(weightHit) break;
+    }
+    // open new strips
+    while(rem>0 && !weightHit){
+      const fitos = os.filter(o=> cursor+o.l<=cont.L+1e-9);
+      if(!fitos.length) break;
+      let best=null,bestScore=-1;
+      for(const o of fitos){
+        const n=Math.floor((cont.W+1e-9)/o.w)*o.stack;
+        const score=n/o.l; if(score>bestScore){bestScore=score;best=o;}
+      }
+      const cols=Math.floor((cont.W+1e-9)/best.w); let placed=0;
+      outer2: for(let c=0;c<cols;c++) for(let z=0;z<best.stack;z++){
+        if(rem<=0) break outer2;
+        if(!canAdd()){ weightHit=true; break outer2; }
+        put(cursor, c*best.w, z*best.h, best); placed++;
+      }
+      if(placed===0) break;
+      strips.push({x:cursor, depth:best.l, usedW:Math.ceil(placed/best.stack)*best.w});
+      cursor += best.l;
+    }
+    report.push({it, placed: it.qty-rem, rem, note: rem>0 ? (weightHit?"stopped by payload limit":"no space left") : null});
+  }
+  return {boxes, report, totWt, totVol, usedLen:cursor, weightHit,
+          util: totVol/(cont.L*cont.W*cont.H/1e6)};
+}
+/* Fill a fleet: repeat packMulti until everything placed */
+function packFleet(cont, items, maxUnits){
+  const fleet=[]; let left = items.map(i=>({...i}));
+  for(let u=0; u<maxUnits; u++){
+    if(!left.some(i=>i.qty>0)) break;
+    const r = packMulti(cont, left);
+    const placedTotal = r.report.reduce((s,x)=>s+x.placed,0);
+    if(placedTotal===0){ fleet.push({r, stuck:true}); break; }
+    fleet.push({r});
+    const map={}; r.report.forEach(x=>map[x.it.id]=x.placed);
+    left = left.map(i=>({...i, qty: i.qty-(map[i.id]||0)})).filter(i=>i.qty>0);
+  }
+  return fleet;
+}
+
+/* ================================================================
+   ISO RENDERER
+   ================================================================ */
+function shade(hex, f){
+  const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.min(255,Math.round(r*f)); g=Math.min(255,Math.round(g*f)); b=Math.min(255,Math.round(b*f));
+  return `rgb(${r},${g},${b})`;
+}
+const VIEWS={iso:{th:0.72,el:0.56},top:{th:0.02,el:1.52},side:{th:0.02,el:0.10},end:{th:1.55,el:0.10}};
+const viewState={}, lastDraw={};
+function ensureViewbar(canvas){
+  const id=canvas.id;
+  if($(id+"-views")) return;
+  const bar=document.createElement("div");
+  bar.className="viewbar"; bar.id=id+"-views";
+  bar.innerHTML=[["iso","3D"],["top","Top"],["side","Side"],["end","End"]]
+    .map(([k,t])=>`<button data-v="${k}" ${k==="iso"?'class="on"':""}>${t}</button>`).join("")
+    +`<span class="vhint">drag the picture to rotate</span>`;
+  canvas.parentNode.insertBefore(bar, canvas);
+  bar.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    viewState[id]={...VIEWS[b.dataset.v]};
+    bar.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    redraw(id);
+  }));
+  let drag=null;
+  canvas.addEventListener("pointerdown",e=>{ drag={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove",e=>{
+    if(!drag) return;
+    const vs=viewState[id]||(viewState[id]={...VIEWS.iso});
+    vs.th-= (e.clientX-drag.x)*0.008;
+    vs.el = Math.min(1.52, Math.max(0.08, vs.el+(e.clientY-drag.y)*0.008));
+    drag={x:e.clientX,y:e.clientY};
+    bar.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    redraw(id);
+  });
+  canvas.addEventListener("pointerup",()=>drag=null);
+  canvas.addEventListener("pointercancel",()=>drag=null);
+}
+function redraw(id){ const d=lastDraw[id]; if(d) drawIso($(id), d.cont, d.boxes, d.colorOf, d.opts); }
+function drawIso(canvas, cont, boxes, colorOf, opts={}){
+  canvas.style.display="block";
+  ensureViewbar(canvas);
+  $(canvas.id+"-views").style.display="flex";
+  lastDraw[canvas.id]={cont,boxes,colorOf,opts};
+  const vs=viewState[canvas.id]||(viewState[canvas.id]={...VIEWS.iso});
+  const ct=Math.cos(vs.th), st=Math.sin(vs.th), ce=Math.cos(vs.el), se=Math.sin(vs.el);
+  const CAM={x:st*ce, y:ct*ce, z:se};
+  const dpr = window.devicePixelRatio||1;
+  const cw = canvas.clientWidth||800, ch = canvas.clientHeight||360;
+  canvas.width=cw*dpr; canvas.height=ch*dpr;
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cw,ch);
+  const P=(x,y,z)=>({X:x*ct - y*st, Y:(x*st + y*ct)*se - z*ce});
+  const corners=[];
+  for(const cx of [0,cont.L]) for(const cy of [0,cont.W]) for(const cz of [0,cont.H]) corners.push(P(cx,cy,cz));
+  const minX=Math.min(...corners.map(p=>p.X)), maxX=Math.max(...corners.map(p=>p.X));
+  const minY=Math.min(...corners.map(p=>p.Y)), maxY=Math.max(...corners.map(p=>p.Y));
+  const sc=Math.min(cw/Math.max(1,maxX-minX), ch/Math.max(1,maxY-minY))*0.86;
+  const ox=(cw-(maxX-minX)*sc)/2 - minX*sc, oy=(ch-(maxY-minY)*sc)/2 - minY*sc;
+  const M=(x,y,z)=>{const p=P(x,y,z); return [p.X*sc+ox, p.Y*sc+oy];};
+  const line=(a,b,stk,dash)=>{ctx.beginPath();ctx.setLineDash(dash||[]);ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=stk;ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);};
+  const css=getComputedStyle(document.body);
+  const lineC=css.getPropertyValue("--line2").trim()||"#33405f";
+  const dimC=css.getPropertyValue("--dim").trim()||"#8FA0BF";
+  const E=[[0,0,0],[cont.L,0,0],[cont.L,cont.W,0],[0,cont.W,0]];
+  for(let i=0;i<4;i++){
+    line(M(...E[i]), M(...E[(i+1)%4]), lineC);
+    line(M(E[i][0],E[i][1],cont.H), M(E[(i+1)%4][0],E[(i+1)%4][1],cont.H), lineC);
+    line(M(...E[i]), M(E[i][0],E[i][1],cont.H), lineC);
+  }
+  const MAXDRAW=4000;
+  const list = boxes.length>MAXDRAW ? boxes.slice(0,MAXDRAW) : boxes;
+  const sorted=[...list].sort((a,b)=>
+    ((a.x+a.l/2)*CAM.x+(a.y+a.w/2)*CAM.y+(a.z+a.h/2)*CAM.z) -
+    ((b.x+b.l/2)*CAM.x+(b.y+b.w/2)*CAM.y+(b.z+b.h/2)*CAM.z));
+  for(const b of sorted){
+    const c = colorOf(b);
+    const poly=(pts,fill)=>{ctx.beginPath();ctx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)ctx.lineTo(...pts[i]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=.6;ctx.stroke();};
+    if(CAM.y<0) poly([M(b.x,b.y,b.z),M(b.x+b.l,b.y,b.z),M(b.x+b.l,b.y,b.z+b.h),M(b.x,b.y,b.z+b.h)], shade(c,0.62));
+    if(CAM.y>0) poly([M(b.x,b.y+b.w,b.z),M(b.x+b.l,b.y+b.w,b.z),M(b.x+b.l,b.y+b.w,b.z+b.h),M(b.x,b.y+b.w,b.z+b.h)], shade(c,0.62));
+    if(CAM.x<0) poly([M(b.x,b.y,b.z),M(b.x,b.y+b.w,b.z),M(b.x,b.y+b.w,b.z+b.h),M(b.x,b.y,b.z+b.h)], shade(c,0.82));
+    if(CAM.x>0) poly([M(b.x+b.l,b.y,b.z),M(b.x+b.l,b.y+b.w,b.z),M(b.x+b.l,b.y+b.w,b.z+b.h),M(b.x+b.l,b.y,b.z+b.h)], shade(c,0.82));
+    poly([M(b.x,b.y,b.z+b.h),M(b.x+b.l,b.y,b.z+b.h),M(b.x+b.l,b.y+b.w,b.z+b.h),M(b.x,b.y+b.w,b.z+b.h)], shade(c,1.06));
+    if(opts.labelOf){
+      const lab=opts.labelOf(b);
+      if(lab){
+        const sz=Math.min(sc*Math.min(b.l,b.w)*0.38, 15);
+        if(sz>=6.5){
+          const topVisible=CAM.z>0.3;
+          let anchor;
+          if(topVisible) anchor=M(b.x+b.l/2, b.y+b.w/2, b.z+b.h);
+          else if(CAM.y>0) anchor=M(b.x+b.l/2, b.y+b.w, b.z+b.h/2);
+          else if(CAM.x>0) anchor=M(b.x+b.l, b.y+b.w/2, b.z+b.h/2);
+          else anchor=M(b.x+b.l/2, b.y, b.z+b.h/2);
+          if(topVisible && b.dir && b.dir!=="z"){
+            const cx2=b.x+b.l/2, cy2=b.y+b.w/2, zt=b.z+b.h;
+            const dl= b.dir==="x"? Math.min(b.l,80)*0.42 : 0;
+            const dw= b.dir==="y"? Math.min(b.w,80)*0.42 : 0;
+            const p1=M(cx2-dl, cy2-dw, zt), p2=M(cx2+dl, cy2+dw, zt);
+            ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2);
+            ctx.strokeStyle="rgba(20,25,40,.45)"; ctx.lineWidth=Math.max(1,sz*0.12); ctx.stroke();
+          }
+          ctx.font="600 "+sz.toFixed(1)+"px Consolas,monospace";
+          ctx.textAlign="center"; ctx.textBaseline="middle";
+          ctx.fillStyle="rgba(15,20,35,.8)";
+          ctx.fillText(lab, anchor[0], anchor[1]-(topVisible?sz*0.55:0));
+          ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+        }
+      }
+    }
+  }
+  if(opts.door && cont.dW){
+    const yc=(cont.W-cont.dW)/2;
+    const amber=css.getPropertyValue("--amber").trim()||"#FFB454";
+    const d=[[cont.L,yc,0],[cont.L,yc+cont.dW,0],[cont.L,yc+cont.dW,cont.dH],[cont.L,yc,cont.dH]];
+    for(let i=0;i<4;i++) line(M(...d[i]), M(...d[(i+1)%4]), amber, [4,3]);
+  }
+  ctx.fillStyle=dimC; ctx.font="10px Consolas,monospace";
+  const l1=M(cont.L/2,0,0), l2=M(cont.L,cont.W/2,0);
+  ctx.fillText((cont.L/100).toFixed(2)+" m", l1[0]-14, l1[1]+16);
+  ctx.fillText((cont.W/100).toFixed(2)+" m", l2[0]+8, l2[1]+14);
+  if(vs.el<1.3){
+    const l3=M(0,cont.W,cont.H/2);
+    ctx.fillText((cont.H/100).toFixed(2)+" m", l3[0]-46, l3[1]);
+  }
+  if(boxes.length>MAXDRAW){
+    ctx.fillStyle=dimC; ctx.fillText("(showing first "+MAXDRAW+" of "+boxes.length+" pcs)", 10, ch-10);
+  }
+}
+
+/* ================================================================
+   TAB HANDLING / THEME
+   ================================================================ */
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll("section.tab").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    $(b.dataset.tab).classList.add("active");
+    store.save({tab:b.dataset.tab});
+  });
+});
+$("themeBtn").addEventListener("click",()=>{
+  const t=document.body.dataset.theme==="dark"?"light":"dark";
+  document.body.dataset.theme=t; store.save({theme:t});
+});
+$("dateStamp").textContent = new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1600); }
+function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>toast("Copied to clipboard")); }
+  else{ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("Copied to clipboard"); }
+}
+
+/* ================================================================
+   TAB 1 — CBM
+   ================================================================ */
+let t1rows=[], t1manual=[];
+const EXAMPLE = `104 cm length * 39 cm width * 60 cm height * 17 PCS / 6000 / 166.67 = 4.137
+120x80x100cm x 10 plts GW 2500 kg
+SIZE: 55*35*40  QTY: 240 CTNS  each 8.5 kg`;
+
+function t1parse(){
+  t1rows = parseCargoText($("t1text").value);
+  t1render();
+  store.save({t1text:$("t1text").value});
+}
+function t1allRows(){ return [...t1rows, ...t1manual]; }
+function t1calcRow(r){
+  const k=TO_CM[r.unit]||1;
+  const L=r.L*k, W=r.W*k, H=r.H*k;
+  const cbmEach=L*W*H/1e6;
+  const qty=r.qty||1;
+  const cbm=cbmEach*qty;
+  const gw = r.wt!=null ? (r.wtEach? r.wt*qty : r.wt) : null;
+  return {L,W,H,cbmEach,cbm,qty,gw};
+}
+function letterFor(i){ return String.fromCharCode(65+(i%26)) + (i>=26? String(Math.floor(i/26)) : ""); }
+function chipColor(i){ return PALETTE[i%PALETTE.length]; }
+function t1render(){
+  const tbl=$("t1table"); const all=t1allRows();
+  let html=`<colgroup><col style="width:26px"><col style="width:82px"><col style="width:44px"><col style="width:44px"><col style="width:44px"><col style="width:46px"><col style="width:44px"><col style="width:54px"><col style="width:48px"><col style="width:50px"><col style="width:54px"><col style="width:22px"></colgroup>
+  <tr class="hrow"><th></th><th>Description</th><th class="num">L</th><th class="num">W</th><th class="num">H</th><th>Unit</th><th class="num">Qty</th><th class="num">Wt kg</th><th>per</th><th class="num">CBM/pc</th><th class="num">CBM tot</th><th></th></tr>`;
+  all.forEach((r,i)=>{
+    const c=t1calcRow(r);
+    html+=`<tr>
+      <td class="chipcell"><span class="chip" style="background:${chipColor(i)}">${letterFor(i)}</span></td>
+      <td data-label="Description"><input type="text" data-i="${i}" data-f="name" value="${(r.name||"").replace(/"/g,"&quot;")}"></td>
+      <td class="num" data-label="Length"><input type="number" step="0.1" data-i="${i}" data-f="L" value="${r.L}"></td>
+      <td class="num" data-label="Width"><input type="number" step="0.1" data-i="${i}" data-f="W" value="${r.W}"></td>
+      <td class="num" data-label="Height"><input type="number" step="0.1" data-i="${i}" data-f="H" value="${r.H}"></td>
+      <td data-label="Unit"><select data-i="${i}" data-f="unit">${["cm","mm","m","in"].map(u=>`<option ${u===r.unit?"selected":""}>${u}</option>`).join("")}</select></td>
+      <td class="num" data-label="Qty"><input type="number" step="1" data-i="${i}" data-f="qty" value="${r.qty??1}"></td>
+      <td class="num" data-label="Weight kg"><input type="number" step="0.1" data-i="${i}" data-f="wt" value="${r.wt??""}" placeholder="—"></td>
+      <td data-label="Weight is"><select data-i="${i}" data-f="wtEach"><option value="total" ${!r.wtEach?"selected":""}>total</option><option value="each" ${r.wtEach?"selected":""}>each</option></select></td>
+      <td class="num" data-label="CBM / pc">${fmt(c.cbmEach,3)}</td>
+      <td class="num" data-label="CBM total"><b>${fmt(c.cbm,3)}</b></td>
+      <td class="delcell"><button class="del" data-del="${i}" title="Remove line">✕</button></td>
+    </tr>`;
+  });
+  if(!all.length) html+=`<tr><td colspan="12" style="color:var(--faint);padding:14px 7px">No cargo lines yet — paste text on the left and press Parse, or add a line manually.</td></tr>`;
+  tbl.innerHTML=html;
+  tbl.querySelectorAll("input,select").forEach(el=>{
+    // update model + only the two derived cells of this row — a full re-render would break Tab/focus
+    const upd=()=>{
+      const i=+el.dataset.i, f=el.dataset.f;
+      const arr = i<t1rows.length? t1rows : t1manual;
+      const j = i<t1rows.length? i : i-t1rows.length;
+      if(!arr[j]) return;
+      if(f==="wtEach") arr[j].wtEach = el.value==="each";
+      else if(f==="unit"||f==="name") arr[j][f]=el.value;
+      else arr[j][f]= el.value===""? null : +el.value;
+      const c=t1calcRow(arr[j]);
+      const cells=el.closest("tr").querySelectorAll("td");
+      if(cells[9]) cells[9].textContent=fmt(c.cbmEach,3);
+      if(cells[10]) cells[10].innerHTML="<b>"+fmt(c.cbm,3)+"</b>";
+      t1totals();
+    };
+    el.addEventListener("input",upd);
+    el.addEventListener("change",upd);
+  });
+  tbl.querySelectorAll("[data-del]").forEach(el=>{
+    el.addEventListener("click",()=>{
+      const i=+el.dataset.del;
+      if(i<t1rows.length) t1rows.splice(i,1); else t1manual.splice(i-t1rows.length,1);
+      t1render();
+    });
+  });
+  t1totals();
+}
+function t1totals(){
+  const all=t1allRows();
+  const div=+$("t1divisor").value;
+  const roundUp=$("t1round").value==="up";
+  let pcs=0, cbm=0, gw=0, gwKnown=true;
+  all.forEach(r=>{ const c=t1calcRow(r); pcs+=c.qty; cbm+=c.cbm; if(c.gw==null) gwKnown=false; else gw+=c.gw; });
+  const cbmR = roundUp? ceil3(cbm) : cbm;
+  const volW = cbmR*1e6/div;
+  const charge = gwKnown? Math.max(gw,volW) : volW;
+  const wm = Math.max(cbmR, gw/1000);
+  $("t1stats").innerHTML = `
+    <div class="st"><div class="v">${fmt0(pcs)}</div><div class="k">Total pieces</div></div>
+    <div class="st"><div class="v">${fmt(cbmR,3)} <span class="u">m³</span></div><div class="k">Total CBM${roundUp?" (rounded up)":""}</div></div>
+    <div class="st"><div class="v">${gwKnown?fmt(gw,1):"—"} <span class="u">kg</span></div><div class="k">Gross weight</div></div>
+    <div class="st"><div class="v">${fmt(volW,1)} <span class="u">kg</span></div><div class="k">Volumetric @1:${div}</div></div>
+    <div class="st"><div class="v ${gwKnown&&gw>volW?"":"warn"}">${fmt(charge,1)} <span class="u">kg</span></div><div class="k">Chargeable (${gwKnown&&gw>volW?"actual":"volume"})</div></div>
+    <div class="st"><div class="v">${gwKnown?fmt(wm,3):fmt(cbmR,3)}</div><div class="k">Sea LCL W/M (t or m³)</div></div>`;
+  const missing = all.filter(r=>r.wt==null).length;
+  $("t1note").innerHTML =
+    (all.length? `<b>${fmt(cbm,3)} m³ exact</b> → ${fmt(cbmR,3)} rounded up · 1 m³ = ${fmt(1e6/div,2)} kg volumetric` : "") +
+    (missing&&all.length? `<br><span class="warn">⚠ ${missing} line(s) have no weight — chargeable weight is volume-only until you add GW.</span>` : "");
+}
+function t1summaryText(){
+  const all=t1allRows(); const div=+$("t1divisor").value; const roundUp=$("t1round").value==="up";
+  let pcs=0,cbm=0,gw=0,gwKnown=true;
+  const lines = all.map((r,i)=>{
+    const c=t1calcRow(r); pcs+=c.qty; cbm+=c.cbm; if(c.gw==null) gwKnown=false; else gw+=c.gw;
+    return `${i+1}) ${r.name||"Item"}: ${r.L}×${r.W}×${r.H} ${r.unit} × ${c.qty} pcs = ${fmt(c.cbm,3)} cbm` + (c.gw!=null?` / ${fmt(c.gw,1)} kg`:"");
+  });
+  const cbmR=roundUp?ceil3(cbm):cbm; const volW=cbmR*1e6/div;
+  const charge=gwKnown?Math.max(gw,volW):volW;
+  return `CBM SUMMARY — ${new Date().toLocaleDateString("en-GB")}\n`+lines.join("\n")+
+    `\n--------------------------------\nTOTAL: ${pcs} pcs · ${fmt(cbmR,3)} cbm`+(gwKnown?` · GW ${fmt(gw,1)} kg`:"")+
+    `\nVolumetric @1:${div} = ${fmt(volW,1)} kg`+
+    `\nCHARGEABLE = ${fmt(charge,1)} kg`+
+    (gwKnown?`\nSea LCL W/M = ${fmt(Math.max(cbmR,gw/1000),3)}`:"");
+}
+/* ---- PNG weight report on SIRIUS letterhead ---- */
+function t1downloadPNG(){
+  const all=t1allRows();
+  if(!all.length){ toast("Nothing to export — parse cargo lines first"); return; }
+  const div=+$("t1divisor").value, roundUp=$("t1round").value==="up";
+  let pcs=0,cbm=0,gw=0,gwKnown=true;
+  const lines=all.map(r=>{ const c=t1calcRow(r); pcs+=c.qty; cbm+=c.cbm; if(c.gw==null)gwKnown=false; else gw+=c.gw; return {r,c}; });
+  const cbmR=roundUp?ceil3(cbm):cbm, volW=cbmR*1e6/div;
+  const charge=gwKnown?Math.max(gw,volW):volW;
+  const ref=($("t1ref").value||"").trim()||"—", job=($("t1job").value||"").trim()||"—", by=($("t1by").value||"").trim()||"—";
+  const date=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase()+" "+new Date().toTimeString().slice(0,5);
+
+  const Wpx=1240, rowH=40, top=214, headRowH=44;
+  const Hpx=top+headRowH+lines.length*rowH+26+128+118;
+  const cv=document.createElement("canvas");
+  const sc=2; cv.width=Wpx*sc; cv.height=Hpx*sc;
+  const x=cv.getContext("2d"); x.scale(sc,sc);
+  const NAVY="#1A2742", AMBER="#C77F00", GRAY="#5D6C8C", LINE="#D8DFEC", ZEBRA="#F5F7FC";
+  const DISP="Bahnschrift, 'Arial Narrow', Arial", MONO="Consolas, monospace";
+  x.fillStyle="#FFFFFF"; x.fillRect(0,0,Wpx,Hpx);
+  x.fillStyle=NAVY; x.fillRect(0,0,Wpx,8);
+  x.fillStyle=AMBER; x.fillRect(0,8,Wpx,3);
+  x.fillStyle=NAVY; x.font="600 32px "+DISP;
+  x.fillText("SIRIUS LOGISTICS L.L.C", 56, 66);
+  x.font="11px "+MONO; x.fillStyle=GRAY;
+  x.fillText("FREIGHT FORWARDING · SEA — AIR — ROAD · DUBAI, U.A.E.", 56, 88);
+  x.textAlign="right";
+  x.font="600 24px "+DISP; x.fillStyle=AMBER;
+  x.fillText("WEIGHT & VOLUME REPORT", Wpx-56, 62);
+  x.font="11px "+MONO; x.fillStyle=GRAY;
+  x.fillText("CBM / CHARGEABLE WEIGHT CALCULATION", Wpx-56, 84);
+  x.textAlign="left";
+  const metas=[["DATE",date],["REF",ref],["JOB CARD",job],["PREPARED BY",by]];
+  const mw=(Wpx-112)/4;
+  metas.forEach((m,i)=>{
+    const mx=56+i*mw;
+    x.strokeStyle=LINE; x.lineWidth=1; x.strokeRect(mx,112,mw-8,58);
+    x.font="10px "+MONO; x.fillStyle=GRAY; x.fillText(m[0], mx+12, 132);
+    x.font="600 17px "+MONO; x.fillStyle=NAVY; x.fillText(String(m[1]).slice(0,20), mx+12, 158);
+  });
+  const cols=[
+    {t:"#",w:44,a:"left"},{t:"DESCRIPTION",w:296,a:"left"},{t:"DIMENSIONS",w:240,a:"left"},
+    {t:"QTY",w:88,a:"right"},{t:"CBM / PC",w:132,a:"right"},{t:"CBM TOTAL",w:150,a:"right"},{t:"WEIGHT KG",w:150,a:"right"}
+  ];
+  let cxs=[56]; cols.forEach((c,i)=>cxs.push(cxs[i]+c.w));
+  const tW=cxs[cols.length]-56;
+  let ty=top;
+  x.fillStyle=NAVY; x.fillRect(56,ty,tW,headRowH);
+  x.font="600 12px "+MONO; x.fillStyle="#FFFFFF";
+  cols.forEach((c,i)=>{
+    x.textAlign=c.a; x.fillText(c.t, c.a==="right"? cxs[i+1]-12 : cxs[i]+12, ty+28);
+  });
+  ty+=headRowH;
+  x.font="14px "+MONO;
+  lines.forEach((ln,i)=>{
+    if(i%2===1){ x.fillStyle=ZEBRA; x.fillRect(56,ty,tW,rowH); }
+    x.fillStyle=NAVY;
+    const cells=[String(i+1), (ln.r.name||"Item").slice(0,30),
+      `${ln.r.L}×${ln.r.W}×${ln.r.H} ${ln.r.unit}`, fmt0(ln.c.qty),
+      fmt(ln.c.cbmEach,3), fmt(ln.c.cbm,3), ln.c.gw!=null?fmt(ln.c.gw,1):"—"];
+    cells.forEach((cell,ci)=>{
+      x.textAlign=cols[ci].a; x.fillText(cell, cols[ci].a==="right"? cxs[ci+1]-12 : cxs[ci]+12, ty+26);
+    });
+    x.strokeStyle=LINE; x.beginPath(); x.moveTo(56,ty+rowH); x.lineTo(56+tW,ty+rowH); x.stroke();
+    ty+=rowH;
+  });
+  ty+=26;
+  x.fillStyle=NAVY; x.fillRect(56,ty,tW,104);
+  const tots=[
+    ["TOTAL PIECES", fmt0(pcs)],
+    ["TOTAL CBM"+(roundUp?" (R/UP)":""), fmt(cbmR,3)+" m³"],
+    ["GROSS WEIGHT", gwKnown? fmt(gw,1)+" kg" : "—"],
+    ["VOLUMETRIC 1:"+div, fmt(volW,1)+" kg"],
+    ["CHARGEABLE", fmt(charge,1)+" kg"]
+  ];
+  const tw2=tW/5;
+  tots.forEach((t,i)=>{
+    const mx=56+i*tw2;
+    if(i){ x.strokeStyle="rgba(255,255,255,.25)"; x.beginPath(); x.moveTo(mx,ty+16); x.lineTo(mx,ty+88); x.stroke(); }
+    x.textAlign="left"; x.font="10px "+MONO; x.fillStyle="rgba(255,255,255,.7)";
+    x.fillText(t[0], mx+16, ty+36);
+    x.font=(i===4?"600 22px ":"600 19px ")+MONO; x.fillStyle= i===4? "#F5A623":"#FFFFFF";
+    x.fillText(t[1], mx+16, ty+70);
+  });
+  ty+=104+34;
+  x.font="11px "+MONO; x.fillStyle=GRAY;
+  x.fillText("Chargeable weight = greater of gross vs volumetric ("+(gwKnown&&gw>volW?"ACTUAL GROSS applies":"VOLUMETRIC applies")+").  Sea LCL W/M = "+(gwKnown?fmt(Math.max(cbmR,gw/1000),3):fmt(cbmR,3))+".", 56, ty);
+  x.fillText("Planning estimate — final figures subject to carrier / terminal reweigh.  Generated by SIRIUS Cargo Toolkit.", 56, ty+22);
+  x.fillStyle=AMBER; x.fillRect(0,Hpx-6,Wpx,6);
+
+  const a=document.createElement("a");
+  a.download="SIRIUS-Weight-Report-"+(ref!=="—"?ref:"DRAFT").replace(/[^\w\-]+/g,"_")+"-"+new Date().toISOString().slice(0,10)+".png";
+  a.href=cv.toDataURL("image/png");
+  a.click();
+  toast("PNG report downloaded");
+  store.save({t1ref:$("t1ref").value, t1job:$("t1job").value, t1by:$("t1by").value});
+}
+$("t1png").addEventListener("click",t1downloadPNG);
+["t1ref","t1job","t1by"].forEach(id=>$(id).addEventListener("change",()=>store.save({[id]:$(id).value})));
+
+$("t1parse").addEventListener("click",t1parse);
+let t1timer=null;
+$("t1text").addEventListener("input",()=>{ clearTimeout(t1timer); t1timer=setTimeout(t1parse,400); });
+$("t1example").addEventListener("click",()=>{ $("t1text").value=EXAMPLE; t1parse(); });
+$("t1clear").addEventListener("click",()=>{ $("t1text").value=""; t1rows=[]; t1manual=[]; t1render(); });
+$("t1addrow").addEventListener("click",()=>{ t1manual.push({name:"Item "+(t1allRows().length+1),L:100,W:100,H:100,unit:"cm",qty:1,wt:null,wtEach:false}); t1render(); });
+$("t1divisor").addEventListener("change",t1totals);
+$("t1round").addEventListener("change",t1totals);
+$("t1copy").addEventListener("click",()=>copyText(t1summaryText()));
+
+/* ================================================================
+   ITEM TABLE component (tabs 3 & 4)
+   ================================================================ */
+let idSeq=1;
+function makeItemTable(tblId, state, onchange){
+  function render(){
+    const tbl=$(tblId);
+    let html=`<colgroup><col style="width:24px"><col style="width:96px"><col style="width:52px"><col style="width:52px"><col style="width:52px"><col style="width:48px"><col style="width:52px"><col style="width:42px"><col style="width:30px"><col style="width:22px"></colgroup>
+    <tr class="hrow"><th></th><th>Name</th><th class="num">L cm</th><th class="num">W cm</th><th class="num">H cm</th><th class="num">Qty</th><th class="num">kg/pc</th><th class="num">Max lyr</th><th title="Keep upright">Up</th><th></th></tr>`;
+    state.items.forEach((r,i)=>{
+      html+=`<tr>
+        <td class="chipcell"><span class="chip" style="background:${chipColor(i)}">${letterFor(i)}</span></td>
+        <td data-label="Name"><input type="text" data-i="${i}" data-f="name" value="${(r.name||"").replace(/"/g,"&quot;")}"></td>
+        <td data-label="Length cm"><input type="number" step="0.1" data-i="${i}" data-f="L" value="${r.L}"></td>
+        <td data-label="Width cm"><input type="number" step="0.1" data-i="${i}" data-f="W" value="${r.W}"></td>
+        <td data-label="Height cm"><input type="number" step="0.1" data-i="${i}" data-f="H" value="${r.H}"></td>
+        <td data-label="Qty"><input type="number" step="1" data-i="${i}" data-f="qty" value="${r.qty}"></td>
+        <td data-label="kg per pc"><input type="number" step="0.1" data-i="${i}" data-f="wt" value="${r.wt??""}" placeholder="—"></td>
+        <td data-label="Max layers"><input type="number" step="1" data-i="${i}" data-f="maxStack" value="${r.maxStack??""}" placeholder="∞"></td>
+        <td data-label="Keep upright" style="text-align:center"><input type="checkbox" data-i="${i}" data-f="lock" ${r.lock?"checked":""} style="width:auto;accent-color:var(--amber)"></td>
+        <td class="delcell"><button class="del" data-del="${i}">✕</button></td>
+      </tr>`;
+    });
+    if(!state.items.length) html+=`<tr><td colspan="10" style="color:var(--faint);padding:12px 7px">No items — add manually or send lines from the CBM tab.</td></tr>`;
+    tbl.innerHTML=html;
+    tbl.querySelectorAll("input").forEach(el=>{
+      // update the model in place — never re-render here, or Tab/focus is lost mid-typing
+      const upd=()=>{
+        const i=+el.dataset.i, f=el.dataset.f, r=state.items[i];
+        if(!r) return;
+        if(f==="lock") r.lock=el.checked;
+        else if(f==="name") r.name=el.value;
+        else r[f]= el.value===""? null : +el.value;
+        onchange&&onchange();
+      };
+      el.addEventListener("input",upd);
+      el.addEventListener("change",upd);
+    });
+    tbl.querySelectorAll("[data-del]").forEach(el=>el.addEventListener("click",()=>{ state.items.splice(+el.dataset.del,1); render(); onchange&&onchange(); }));
+  }
+  return {render};
+}
+/* ---- bulk paste: "L W H [Weight] [Qty]" per line (Excel / packing list) ---- */
+function parseRowsText(text){
+  const out=[];
+  text.split(/\n/).forEach(line=>{
+    if(!line.trim()) return;
+    const nums=(line.match(/\d+(?:[.,]\d+)?/g)||[]).map(s=>parseFloat(s.replace(",",".")));
+    if(nums.length<3) return;
+    const L=nums[0], W=nums[1], H=nums[2];
+    if(!(L>0&&W>0&&H>0)) return;
+    let wt=null, qty=1;
+    if(nums.length>=5){ wt=nums[3]; qty=Math.max(1,Math.round(nums[4])); }
+    else if(nums.length===4){
+      const v=nums[3];
+      if(Math.abs(v-Math.round(v))<1e-9 && v<=999) qty=Math.round(v); else wt=v;
+    }
+    out.push({L,W,H,wt,qty});
+  });
+  return out;
+}
+function wirePasteBox(tab, state, tbl, label){
+  const box=$(tab+"pastebox");
+  $(tab+"paste").addEventListener("click",()=>{
+    box.style.display = box.style.display==="none" ? "block" : "none";
+    if(box.style.display==="block") $(tab+"pastetext").focus();
+  });
+  $(tab+"pastecancel").addEventListener("click",()=>{ box.style.display="none"; });
+  $(tab+"pasteimport").addEventListener("click",()=>{
+    const rows=parseRowsText($(tab+"pastetext").value);
+    if(!rows.length){ toast("No usable rows — each line needs at least L W H"); return; }
+    state.items = rows.map((r,i)=>({id:idSeq++, name:label+" "+(i+1), L:r.L, W:r.W, H:r.H,
+      qty:r.qty, wt:r.wt, maxStack:null, lock:true}));
+    tbl.render(); box.style.display="none";
+    toast(rows.length+" rows imported");
+  });
+}
+
+function rowsToItems(){
+  return t1allRows().map(r=>{
+    const k=TO_CM[r.unit]||1; const c=t1calcRow(r);
+    return {id:idSeq++, name:r.name||"Item", L:+(r.L*k).toFixed(1), W:+(r.W*k).toFixed(1), H:+(r.H*k).toFixed(1),
+            qty:c.qty, wt: c.gw!=null? +(c.gw/c.qty).toFixed(2):null, maxStack:null, lock:true};
+  });
+}
+
+/* ================================================================
+   TAB 2 — CONTAINER FIT
+   ================================================================ */
+function fillPresetSelect(sel, data){
+  sel.innerHTML = Object.entries(data).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");
+}
+/* ---- user-saved presets (persisted, editable) ---- */
+function loadUserPresets(){ try{ return JSON.parse(localStorage.getItem("siriusPresets")||'{"cont":{},"uld":{}}'); }catch(e){ return {cont:{},uld:{}}; } }
+let USERP = loadUserPresets();
+function saveUserPresets(){ try{ localStorage.setItem("siriusPresets", JSON.stringify(USERP)); }catch(e){} }
+function getCont(key){ return key&&key.indexOf("U:")===0? USERP.cont[key.slice(2)] : CONTAINERS[key]; }
+function getUld(key){ return key&&key.indexOf("U:")===0? USERP.uld[key.slice(2)] : ULDS[key]; }
+function optsFor(std, user){
+  let html=Object.entries(std).filter(([k])=>k!=="CUSTOM").map(([k,v])=>`<option value="${k}">${v.name}</option>`).join("");
+  const names=Object.keys(user);
+  if(names.length) html+=`<optgroup label="★ My saved presets">`+names.map(n=>`<option value="U:${n}">${n}</option>`).join("")+`</optgroup>`;
+  return html+`<option value="CUSTOM">Custom (enter manually) …</option>`;
+}
+function fillContainerSelects(){
+  ["t2preset","t3preset"].forEach(id=>{ const sel=$(id); if(!sel)return; const cur=sel.value;
+    sel.innerHTML=optsFor(CONTAINERS,USERP.cont);
+    if([...sel.options].some(o=>o.value===cur)) sel.value=cur; });
+}
+function fillUldSelect(){ const sel=$("t4preset"); if(!sel)return; const cur=sel.value;
+  sel.innerHTML=optsFor(ULDS,USERP.uld);
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur; }
+
+fillContainerSelects();
+$("t2preset").value="40HQ";
+function t2applyPreset(){
+  const p=getCont($("t2preset").value);
+  if(p&&p.L){ $("t2cL").value=p.L; $("t2cW").value=p.W; $("t2cH").value=p.H; $("t2dW").value=p.dW??p.W; $("t2dH").value=p.dH??p.H; $("t2pay").value=p.pay; }
+}
+$("t2preset").addEventListener("change",t2applyPreset);
+t2applyPreset();
+
+/* save / delete container presets (shared by tabs 2 & 3) */
+function savedName(sel){ return sel.value.indexOf("U:")===0? sel.value.slice(2) : ""; }
+function saveContainerPreset(name, f){
+  name=(name||"").trim(); if(!name){ toast("Type a preset name first"); return; }
+  USERP.cont[name]={name:name, L:+$(f.L).value, W:+$(f.W).value, H:+$(f.H).value,
+    dW:+($(f.dW)?$(f.dW).value:$(f.W).value), dH:+($(f.dH)?$(f.dH).value:$(f.H).value), pay:+$(f.pay).value};
+  saveUserPresets(); fillContainerSelects();
+  $("t2preset").value="U:"+name; $("t3preset").value="U:"+name; toast("Preset “"+name+"” saved");
+}
+function deleteContainerPreset(sel){
+  const n=savedName(sel); if(!n){ toast("Pick one of your saved presets to delete"); return; }
+  delete USERP.cont[n]; saveUserPresets(); fillContainerSelects();
+  $("t2preset").value="40HQ"; t2applyPreset(); $("t3preset").value="40HQ"; t3applyPreset(); toast("Preset deleted");
+}
+$("t2psave").addEventListener("click",()=>saveContainerPreset($("t2pname").value,{L:"t2cL",W:"t2cW",H:"t2cH",dW:"t2dW",dH:"t2dH",pay:"t2pay"}));
+$("t2pdel").addEventListener("click",()=>deleteContainerPreset($("t2preset")));
+
+function t2run(){
+  const cont={L:+$("t2cL").value, W:+$("t2cW").value, H:+$("t2cH").value, dW:+$("t2dW").value, dH:+$("t2dH").value, pay:+$("t2pay").value};
+  const item={L:+$("t2iL").value, W:+$("t2iW").value, H:+$("t2iH").value, wt:+$("t2iWt").value||0,
+              qty:+$("t2iQty").value||0, maxStack:+$("t2iStack").value||null, lock:$("t2iLock").checked};
+  if(!(cont.L&&cont.W&&cont.H&&item.L&&item.W&&item.H)){ $("t2result").innerHTML=`<div class="notice bad">Enter container and cargo dimensions first.</div>`; return; }
+  const r=fitSingle(cont,item);
+  const out=$("t2result");
+  if(!r.count && r.reason){ out.innerHTML=`<div class="notice bad">${r.reason}</div>`; $("t2canvas").style.display="none"; $("t2legend").innerHTML=""; $("t2multiCard").style.display="none"; return; }
+  const pName = CONTAINERS[$("t2preset").value].L? CONTAINERS[$("t2preset").value].name : "container";
+  const wtNote = r.capReason==="weight"? ` <span class="warn">(payload-limited — geometry alone allows ${fmt0(r.geo)})</span>` : "";
+  let head;
+  if(item.qty>0 && item.qty>r.capacity){
+    const need=Math.ceil(item.qty/r.capacity);
+    head=`<div class="big bad">DOES NOT FIT</div>
+      <div class="notice bad" style="font-size:.9rem;line-height:1.6"><b>${fmt0(item.qty)} pcs will NOT fit in one ${pName}.</b>
+      Max per container: <b>${fmt0(r.capacity)} pcs</b>${wtNote}.<br>
+      You need <b>${need} × ${pName}</b> — ${item.qty%r.capacity===0? `${need} full` : `${need-1} full + 1 with ${fmt0(item.qty-(need-1)*r.capacity)} pcs`}. Comparison across container types below.</div>`;
+  }else if(item.qty>0){
+    head=`<div class="big ok">ALL ${fmt0(item.qty)} PCS FIT</div>
+      <div class="hint" style="margin-top:4px">in <b>one ${pName}</b> — its max capacity for this unit is ${fmt0(r.capacity)} pcs${wtNote}. Diagram shows your ${fmt0(item.qty)} pcs loaded.</div>`;
+  }else{
+    head=`<div class="big">${fmt0(r.capacity)} <small>pcs max — one ${pName}</small></div>
+      <div class="hint" style="margin-top:4px">Maximum capacity of a <b>single</b> container${wtNote}. Enter <b>Qty to ship</b> to check your shipment and get the number of containers needed.</div>`;
+  }
+  let html=head+`
+    <div class="stats">
+      <div class="st"><div class="v">${fmt(r.util*100,1)}<span class="u"> %</span></div><div class="k">Volume utilisation</div></div>
+      <div class="st"><div class="v">${fmt(r.vol,2)}<span class="u"> m³</span></div><div class="k">Cargo volume</div></div>
+      <div class="st"><div class="v ${r.weight!=null&&r.weight>cont.pay?"bad":""}">${r.weight!=null?fmt0(r.weight):"—"}<span class="u"> kg</span></div><div class="k">Cargo weight / ${fmt0(cont.pay)} max</div></div>
+      <div class="st"><div class="v ${r.doorOK?"ok":"bad"}">${r.doorOK?"PASSES":"TOO BIG"}</div><div class="k">Door check</div></div>
+    </div>`;
+  if(!r.doorOK) html+=`<div class="notice bad">⚠ The unit cannot pass through the container door in any allowed orientation (door ${cont.dW}×${cont.dH} cm). Consider an open-top / flat-rack, or tipping if permitted.</div>`;
+  html+=`<div class="note"><b>Loading instructions</b> — ${r.useLanes?"lanes across the width":"rows along the length"}:<br>`;
+  r.lanes.forEach((ln,i)=>{
+    const o=ln.o;
+    html+= r.useLanes
+      ? `Lane ${i+1} (${fmt(ln.width,0)} cm wide): ${ln.n} pcs long-ways ${fmt(o.l,0)} cm, ${o.stack} layer${o.stack>1?"s":""} of ${fmt(o.h,0)} cm ${o.h!==+$("t2iH").value?"<span class='warn'>(laid on side)</span>":""}<br>`
+      : `Row ${i+1} (${fmt(ln.width,0)} cm deep): ${ln.n} pcs across, ${o.stack} layer${o.stack>1?"s":""} ${o.h!==+$("t2iH").value?"<span class='warn'>(laid on side)</span>":""}<br>`;
+  });
+  html+=`</div>`;
+  out.innerHTML=html;
+  const laneColors = r.lanes.map((_,i)=>PALETTE[i%PALETTE.length]);
+  drawIso($("t2canvas"), cont, r.boxes, b=>laneColors[b.ci], {door:true, labelOf:b=>String(b.ci+1)});
+  $("t2legend").innerHTML = r.lanes.map((ln,i)=>`<span><i style="background:${laneColors[i]}"></i>${r.useLanes?"Lane":"Row"} ${i+1}: ${ln.n}×${ln.stack} pcs</span>`).join("")
+    + `<span><i style="border:1px dashed var(--amber)"></i>door opening</span>`;
+  t2last={cont,r,item,pName};
+  $("t2pngRow").style.display="flex";
+  // containers needed table
+  if(item.qty>0){
+    let html2=`<tr><th>Container</th><th class="num">Fits</th><th class="num">Units needed for ${fmt0(item.qty)} pcs</th><th class="num">Last unit fill</th></tr>`;
+    for(const [k,p] of Object.entries(CONTAINERS)){
+      if(!p.L) continue;
+      const f=fitSingle({...p},{...item, qty:0});
+      if(!f.count) { html2+=`<tr><td>${p.name}</td><td class="num">0</td><td class="num">—</td><td class="num">—</td></tr>`; continue; }
+      const need=Math.ceil(item.qty/f.count);
+      const lastFill=item.qty-(need-1)*f.count;
+      html2+=`<tr><td>${p.name}</td><td class="num">${fmt0(f.count)}</td><td class="num"><b>${fmt0(need)}</b></td><td class="num">${fmt0(lastFill)} pcs</td></tr>`;
+    }
+    $("t2multi").innerHTML=html2; $("t2multiCard").style.display="block";
+  } else $("t2multiCard").style.display="none";
+  store.save({t2:{preset:$("t2preset").value}});
+}
+$("t2calc").addEventListener("click",t2run);
+
+/* ================================================================
+   TAB 3 — MIXED LOAD
+   ================================================================ */
+const t3state={items:[]};
+const t3tbl=makeItemTable("t3table",t3state);
+$("t3preset").value="40HQ";
+function t3applyPreset(){ const p=getCont($("t3preset").value); if(p&&p.L){$("t3cL").value=p.L;$("t3cW").value=p.W;$("t3cH").value=p.H;$("t3stackH").value=p.H;$("t3pay").value=p.pay;} }
+$("t3preset").addEventListener("change",t3applyPreset); t3applyPreset();
+$("t3psave").addEventListener("click",()=>saveContainerPreset($("t3pname").value,{L:"t3cL",W:"t3cW",H:"t3cH",pay:"t3pay"}));
+$("t3pdel").addEventListener("click",()=>deleteContainerPreset($("t3preset")));
+$("t3add").addEventListener("click",()=>{ t3state.items.push({id:idSeq++,name:"Item "+(t3state.items.length+1),L:120,W:80,H:100,qty:10,wt:null,maxStack:null,lock:true}); t3tbl.render(); });
+wirePasteBox("t3", t3state, t3tbl, "PL");
+
+function itemColorMap(items){ const m={}; items.forEach((it,i)=>m[it.id]=PALETTE[i%PALETTE.length]); return m; }
+function reportTable(report, colors, extra, letters){
+  let h=`<table class="rep"><tr class="hrow"><th></th><th>Item</th><th class="num">Requested</th><th class="num">Loaded</th><th class="num">Left over</th>${extra?`<th class="num">Floor m²</th><th class="num">Layers</th>`:""}<th>Note</th></tr>`;
+  report.forEach(x=>{
+    const e=extra&&extra[x.it.id];
+    const lab=letters&&letters[x.it.id];
+    h+=`<tr><td class="chipcell">${lab?`<span class="chip" style="background:${colors[x.it.id]}">${lab}</span>`:`<i style="display:inline-block;width:10px;height:10px;background:${colors[x.it.id]}"></i>`}</td>
+      <td data-label="Item">${x.it.name}</td><td class="num" data-label="Requested">${fmt0(x.it.qty)}</td>
+      <td class="num ${x.rem>0?"warn":"ok"}" data-label="Loaded"><b>${fmt0(x.placed)}</b></td>
+      <td class="num ${x.rem>0?"bad":""}" data-label="Left over">${fmt0(x.rem)}</td>${extra?`<td class="num" data-label="Floor m²">${e?fmt(e.floor,1):"—"}</td><td class="num" data-label="Layers">${e?e.layers:"—"}</td>`:""}<td data-label="Note">${x.note||""}</td></tr>`;
+  });
+  return h+`</table>`;
+}
+function boxesOverlap(a,b){
+  return a.x<b.x+b.l-1e-6&&b.x<a.x+a.l-1e-6&&a.y<b.y+b.w-1e-6&&b.y<a.y+a.w-1e-6&&a.z<b.z+b.h-1e-6&&b.z<a.z+a.h-1e-6;
+}
+function validatePack(boxes,cont){
+  for(const b of boxes){
+    if(b.x+b.l>cont.L+0.01||b.y+b.w>cont.W+0.01||b.z+b.h>cont.H+0.01) return false;
+  }
+  if(boxes.length<=900){
+    for(let i=0;i<boxes.length;i++) for(let j=i+1;j<boxes.length;j++)
+      if(boxesOverlap(boxes[i],boxes[j])) return false;
+  }
+  return true;
+}
+function t3run(){
+  if(!t3state.items.length){ $("t3result").innerHTML=`<div class="notice bad">Add cargo items first (or send lines from the CBM tab).</div>`; return; }
+  const cont={L:+$("t3cL").value, W:+$("t3cW").value, H:+$("t3cH").value, stackH:+$("t3stackH").value||0, pay:+$("t3pay").value, dW:0,dH:0};
+  const colors=itemColorMap(t3state.items);
+  const r=packMulti(cont, t3state.items);
+  const allIn = r.report.every(x=>x.rem===0);
+  // transparency: floor area & per-item placement detail
+  const floorArea=r.boxes.filter(b=>b.z===0).reduce((s,b)=>s+b.l*b.w,0)/1e4;
+  const floorPct=floorArea/(cont.L*cont.W/1e4)*100;
+  const extra={};
+  r.boxes.forEach(b=>{
+    const e=extra[b.id]=extra[b.id]||{floor:0,levels:{},d:{x:0,y:0,z:0}};
+    if(b.z===0) e.floor+=b.l*b.w/1e4;
+    e.levels[Math.round(b.z)]=1;
+    e.d[b.dir||"x"]++;
+  });
+  Object.values(extra).forEach(e=>e.layers=Object.keys(e.levels).length);
+  r.report.forEach(v=>{
+    const e=extra[v.it.id];
+    if(e&&!v.note){
+      const p=[]; if(e.d.x)p.push(e.d.x+" straight"); if(e.d.y)p.push(e.d.y+" turned 90°"); if(e.d.z)p.push(e.d.z+" on side");
+      v.note=p.join(" · ");
+    }
+  });
+  const letters={}; t3state.items.forEach((it,i)=>letters[it.id]=String.fromCharCode(65+i%26));
+  const valid=validatePack(r.boxes,cont);
+  let html=`<div class="big ${allIn?"ok":"bad"}">${allIn?"ALL FITS":"OVERFLOW"} <small>${fmt0(r.report.reduce((s,x)=>s+x.placed,0))} pcs loaded</small></div>
+    <div class="stats">
+      <div class="st"><div class="v">${fmt(r.util*100,1)}<span class="u"> %</span></div><div class="k">Volume utilisation</div></div>
+      <div class="st"><div class="v">${fmt(floorPct,0)}<span class="u"> %</span></div><div class="k">Floor area used (${fmt(floorArea,1)} of ${fmt(cont.L*cont.W/1e4,1)} m²)</div></div>
+      <div class="st"><div class="v">${fmt(r.totVol,2)}<span class="u"> m³</span></div><div class="k">Cargo volume</div></div>
+      <div class="st"><div class="v ${r.weightHit?"bad":""}">${fmt0(r.totWt)}<span class="u"> kg</span></div><div class="k">Weight / ${fmt0(cont.pay)} max</div></div>
+      <div class="st"><div class="v">${fmt(r.usedLen/100,2)}<span class="u"> m</span></div><div class="k">Floor length used of ${fmt(cont.L/100,2)}</div></div>
+    </div>
+    ${valid?"":`<div class="notice bad">Internal geometry check failed — treat this plan as indicative only.</div>`}
+    <div class="scroll-x" style="margin-top:12px">${reportTable(r.report,colors,extra,letters)}</div>
+    <div class="note"><b>How this is calculated</b>: largest units load first from the front wall; every vertical column holds ONE item type (the planner never stacks different cargo on top of each other — real loaders may top-load and do slightly better); stacking is capped at <b>${fmt0(Math.min(cont.stackH||cont.H,cont.H))} cm</b> — lower "Max stack H" or set an item's "Max lyr" for fragile / non-stackable cargo. Check the Floor m² and Layers columns to see exactly where each item's space claim comes from.</div>`;
+  $("t3result").innerHTML=html;
+  drawIso($("t3canvas"), cont, r.boxes, b=>colors[b.id], {labelOf:b=>letters[b.id]});
+  $("t3legend").innerHTML=t3state.items.map(it=>`<span><i style="background:${colors[it.id]}"></i><b>${letters[it.id]}</b>&nbsp;— ${it.name}</span>`).join("");
+  t3last={cont,r,extra,letters};
+  $("t3pngRow").style.display="flex";
+  // fleet
+  const fo=$("t3fleetOut"); fo.innerHTML="";
+  if(!allIn && $("t3fleet").checked){
+    const fleet=packFleet(cont, t3state.items, 25);
+    let h=`<div class="note" style="margin-top:14px"><b>${fleet.length} × ${CONTAINERS[$("t3preset").value].name||"container"}</b> needed:<br>`;
+    fleet.forEach((f,i)=>{
+      const cnt=f.r.report.reduce((s,x)=>s+x.placed,0);
+      h+=`Unit ${i+1}: ${fmt0(cnt)} pcs · ${fmt(f.r.util*100,0)}% full · ${fmt0(f.r.totWt)} kg${f.stuck?" · <span class='bad'>some cargo cannot fit any unit</span>":""}<br>`;
+    });
+    fo.innerHTML=h+"</div>";
+  }
+}
+$("t3calc").addEventListener("click",t3run);
+
+/* ================================================================
+   TAB 4 — ULD BUILD-UP
+   ================================================================ */
+const t4state={items:[]};
+const t4tbl=makeItemTable("t4table",t4state);
+fillUldSelect();
+$("t4preset").value="PMC_LD";
+function t4applyPreset(){
+  const p=getUld($("t4preset").value);
+  if(p&&p.L){ $("t4cL").value=p.L; $("t4cW").value=p.W; $("t4cH").value=p.H; $("t4gross").value=p.gross; $("t4tare").value=p.tare; }
+  $("t4contour").style.display = $("t4preset").value==="AKE" ? "block":"none";
+}
+$("t4preset").addEventListener("change",t4applyPreset); t4applyPreset();
+$("t4psave").addEventListener("click",()=>{
+  const name=($("t4pname").value||"").trim(); if(!name){ toast("Type a preset name first"); return; }
+  USERP.uld[name]={name:name, L:+$("t4cL").value,W:+$("t4cW").value,H:+$("t4cH").value,gross:+$("t4gross").value,tare:+$("t4tare").value};
+  saveUserPresets(); fillUldSelect(); $("t4preset").value="U:"+name; toast("ULD preset “"+name+"” saved");
+});
+$("t4pdel").addEventListener("click",()=>{
+  const n=savedName($("t4preset")); if(!n){ toast("Pick one of your saved presets to delete"); return; }
+  delete USERP.uld[n]; saveUserPresets(); fillUldSelect(); $("t4preset").value="PMC_LD"; t4applyPreset(); toast("Preset deleted");
+});
+$("t4add").addEventListener("click",()=>{ t4state.items.push({id:idSeq++,name:"Ctn "+(t4state.items.length+1),L:60,W:40,H:40,qty:50,wt:12,maxStack:null,lock:true}); t4tbl.render(); });
+wirePasteBox("t4", t4state, t4tbl, "Ctn");
+
+function t4run(){
+  if(!t4state.items.length){ $("t4result").innerHTML=`<div class="notice bad">Add cartons first (or send lines from the CBM tab).</div>`; return; }
+  const gross=+$("t4gross").value||0, tare=+$("t4tare").value||0;
+  const cont={L:+$("t4cL").value, W:+$("t4cW").value, H:+$("t4cH").value, pay:Math.max(0,gross-tare), dW:0,dH:0};
+  const colors=itemColorMap(t4state.items);
+  const r=packMulti(cont, t4state.items);
+  const allIn=r.report.every(x=>x.rem===0);
+  const placedPcs=r.report.reduce((s,x)=>s+x.placed,0);
+  // layer breakdown
+  const layers={};
+  r.boxes.forEach(b=>{ const k=Math.round(b.z); layers[k]=(layers[k]||0)+1; });
+  const layerKeys=Object.keys(layers).map(Number).sort((a,b)=>a-b);
+  const gwBuilt=r.totWt+tare;
+  const dmap={};
+  r.boxes.forEach(b=>{ const d=dmap[b.id]=dmap[b.id]||{x:0,y:0,z:0}; d[b.dir||"x"]++; });
+  r.report.forEach(v=>{
+    if(!v.note){
+      const d=dmap[v.it.id];
+      if(d){ const p=[]; if(d.x)p.push(d.x+" straight"); if(d.y)p.push(d.y+" turned 90°"); if(d.z)p.push(d.z+" on side"); v.note=p.join(" · "); }
+    }
+  });
+  const letters={}; t4state.items.forEach((it,i)=>letters[it.id]=String.fromCharCode(65+i%26));
+  let html=`<div class="big ${allIn?"ok":""}">${allIn?"ALL FITS":"OVERFLOW"} <small>${fmt0(placedPcs)} pcs on this ULD</small></div>
+    <div class="stats">
+      <div class="st"><div class="v">${fmt(r.totVol,2)}<span class="u"> m³</span></div><div class="k">Built-up volume</div></div>
+      <div class="st"><div class="v">${fmt(r.util*100,1)}<span class="u"> %</span></div><div class="k">Contour utilisation</div></div>
+      <div class="st"><div class="v ${gwBuilt>gross?"bad":"ok"}">${fmt0(gwBuilt)}<span class="u"> kg</span></div><div class="k">Gross (cargo+tare) / ${fmt0(gross)} max</div></div>
+      <div class="st"><div class="v">${layerKeys.length}</div><div class="k">Layers</div></div>
+    </div>
+    <div class="scroll-x" style="margin-top:12px">${reportTable(r.report,colors,null,letters)}</div>
+    <div class="note"><b>Build sequence (bottom → top)</b>:<br>${
+      layerKeys.map((k,i)=>`Layer ${i+1} @ ${k} cm: ${layers[k]} pcs`).join("<br>")||"—"
+    }<br>Load heaviest cartons in the bottom layer, build straight vertical walls, strap every layer. Keep the stack inside the pallet edge — 0 cm overhang assumed.</div>`;
+  $("t4result").innerHTML=html;
+  drawIso($("t4canvas"), cont, r.boxes, b=>colors[b.id], {labelOf:b=>letters[b.id]});
+  $("t4legend").innerHTML=t4state.items.map(it=>`<span><i style="background:${colors[it.id]}"></i><b>${letters[it.id]}</b>&nbsp;— ${it.name}</span>`).join("");
+  t4last={cont,r,gross,tare,layerKeys,layers,letters,uldName:ULDS[$("t4preset").value].name};
+  $("t4pngRow").style.display="flex";
+  const fo=$("t4fleetOut"); fo.innerHTML="";
+  if(!allIn && $("t4fleet").checked){
+    const fleet=packFleet(cont, t4state.items, 40);
+    let h=`<div class="note" style="margin-top:14px"><b>${fleet.length} × ${ULDS[$("t4preset").value].name||"ULD"}</b> needed:<br>`;
+    fleet.forEach((f,i)=>{
+      const cnt=f.r.report.reduce((s,x)=>s+x.placed,0);
+      h+=`ULD ${i+1}: ${fmt0(cnt)} pcs · ${fmt(f.r.util*100,0)}% · gross ${fmt0(f.r.totWt+tare)} kg${f.stuck?" · <span class='bad'>some cargo cannot fit</span>":""}<br>`;
+    });
+    fo.innerHTML=h+"</div>";
+  }
+}
+$("t4calc").addEventListener("click",t4run);
+
+/* ================================================================
+   PLAN PNG REPORTS (tabs 2/3/4) — letterhead + diagram snapshot
+   ================================================================ */
+let t2last=null,t3last=null,t4last=null;
+function planPNG(o){
+  const ref=($("t1ref").value||"").trim()||"—", job=($("t1job").value||"").trim()||"—", by=($("t1by").value||"").trim()||"—";
+  const date=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase()+" "+new Date().toTimeString().slice(0,5);
+  const Wpx=1240, rowH=36, headRowH=42, imgW=Wpx-112;
+  const cnv=o.canvas;
+  const imgH=Math.round(imgW*(cnv.height/Math.max(1,cnv.width)));
+  const tableH=headRowH+o.rows.length*rowH;
+  const notesH=o.notes.length*20+10;
+  const Hpx=196+78+18+tableH+18+imgH+16+notesH+30;
+  const cv=document.createElement("canvas"); const sc=2;
+  cv.width=Wpx*sc; cv.height=Hpx*sc;
+  const x=cv.getContext("2d"); x.scale(sc,sc);
+  const NAVY="#1A2742", AMBER="#C77F00", GRAY="#5D6C8C", LINE="#D8DFEC", ZEBRA="#F5F7FC";
+  const DISP="Bahnschrift, 'Arial Narrow', Arial", MONO="Consolas, monospace";
+  x.fillStyle="#FFFFFF"; x.fillRect(0,0,Wpx,Hpx);
+  x.fillStyle=NAVY; x.fillRect(0,0,Wpx,8);
+  x.fillStyle=AMBER; x.fillRect(0,8,Wpx,3);
+  x.fillStyle=NAVY; x.font="600 32px "+DISP; x.fillText("SIRIUS LOGISTICS L.L.C",56,66);
+  x.font="11px "+MONO; x.fillStyle=GRAY; x.fillText("FREIGHT FORWARDING · SEA — AIR — ROAD · DUBAI, U.A.E.",56,88);
+  x.textAlign="right"; x.font="600 24px "+DISP; x.fillStyle=AMBER; x.fillText(o.title,Wpx-56,62);
+  x.font="11px "+MONO; x.fillStyle=GRAY; x.fillText(o.sub,Wpx-56,84); x.textAlign="left";
+  const metas=[["DATE",date],["REF",ref],["JOB CARD",job],["PREPARED BY",by]];
+  const mw=(Wpx-112)/4;
+  metas.forEach((m,i)=>{const mx=56+i*mw;
+    x.strokeStyle=LINE;x.lineWidth=1;x.strokeRect(mx,112,mw-8,58);
+    x.font="10px "+MONO;x.fillStyle=GRAY;x.fillText(m[0],mx+12,132);
+    x.font="600 17px "+MONO;x.fillStyle=NAVY;x.fillText(String(m[1]).slice(0,20),mx+12,158);});
+  let ty=196;
+  x.fillStyle=NAVY; x.fillRect(56,ty,Wpx-112,78);
+  const tw2=(Wpx-112)/o.stats.length;
+  o.stats.forEach((t,i)=>{const mx=56+i*tw2;
+    if(i){x.strokeStyle="rgba(255,255,255,.25)";x.beginPath();x.moveTo(mx,ty+12);x.lineTo(mx,ty+66);x.stroke();}
+    x.font="10px "+MONO;x.fillStyle="rgba(255,255,255,.7)";x.fillText(t[0],mx+14,ty+30);
+    x.font="600 18px "+MONO;x.fillStyle=t[2]||"#FFFFFF";x.fillText(String(t[1]),mx+14,ty+58);});
+  ty+=78+18;
+  const cxs=[56]; o.colW.forEach((w,i)=>cxs.push(cxs[i]+w));
+  x.fillStyle="#EDF1F8"; x.fillRect(56,ty,Wpx-112,headRowH);
+  x.font="600 12px "+MONO; x.fillStyle=NAVY;
+  o.head.forEach((h,i)=>{x.textAlign=o.aligns[i];x.fillText(h, o.aligns[i]==="right"?cxs[i+1]-12:cxs[i]+12, ty+27);});
+  ty+=headRowH; x.font="13px "+MONO;
+  o.rows.forEach((row,ri)=>{
+    if(ri%2===1){x.fillStyle=ZEBRA;x.fillRect(56,ty,Wpx-112,rowH);}
+    x.fillStyle=NAVY;
+    row.forEach((cell,i)=>{x.textAlign=o.aligns[i];x.fillText(String(cell), o.aligns[i]==="right"?cxs[i+1]-12:cxs[i]+12, ty+24);});
+    x.strokeStyle=LINE;x.beginPath();x.moveTo(56,ty+rowH);x.lineTo(Wpx-56,ty+rowH);x.stroke();
+    ty+=rowH;
+  });
+  x.textAlign="left"; ty+=18;
+  x.strokeStyle=LINE; x.strokeRect(56,ty,imgW,imgH);
+  x.drawImage(cnv,56,ty,imgW,imgH);
+  ty+=imgH+16;
+  x.font="11px "+MONO; x.fillStyle=GRAY;
+  o.notes.forEach(n=>{x.fillText(n,56,ty+14); ty+=20;});
+  x.fillStyle=AMBER; x.fillRect(0,Hpx-6,Wpx,6);
+  const a=document.createElement("a");
+  a.download="SIRIUS-"+o.filetag+"-"+(ref!=="—"?ref:"DRAFT").replace(/[^\w\-]+/g,"_")+"-"+new Date().toISOString().slice(0,10)+".png";
+  a.href=cv.toDataURL("image/png"); a.click(); toast("PNG report downloaded");
+}
+$("t2png").addEventListener("click",()=>{
+  if(!t2last) return;
+  const {cont,r,item,pName}=t2last;
+  const need = item.qty>0? Math.ceil(item.qty/Math.max(1,r.capacity)) : 1;
+  planPNG({
+    title:"CONTAINER FIT REPORT", sub:"SINGLE UNIT PACKING CALCULATION", filetag:"Container-Fit",
+    stats:[
+      ["CONTAINER",pName.slice(0,16)],
+      ["MAX / CONTAINER",fmt0(r.capacity)+" pcs"],
+      [item.qty>0?"QTY TO SHIP":"SHOWN",(item.qty>0?fmt0(item.qty):fmt0(r.count))+" pcs"],
+      ["CONTAINERS NEEDED",String(item.qty>0?need:1), item.qty>0&&item.qty>r.capacity?"#F5A623":undefined],
+      ["VOLUME UTIL.",fmt(r.util*100,1)+" %"]
+    ],
+    head:["UNIT (CM)","QTY","WEIGHT/PC","STACK","DOOR CHECK"], aligns:["left","right","right","right","right"],
+    colW:[380,160,200,180,208],
+    rows:[[item.L+"×"+item.W+"×"+item.H+" cm", item.qty>0?fmt0(item.qty):"max", item.wt?fmt(item.wt,1)+" kg":"—", item.maxStack?item.maxStack+" lyr":"auto", r.doorOK?"PASSES":"TOO BIG"]],
+    canvas:$("t2canvas"),
+    notes:r.lanes.map((ln,i)=> r.useLanes
+      ? "Lane "+(i+1)+" ("+fmt(ln.width,0)+" cm wide): "+ln.n+" pcs, "+ln.o.stack+" layer(s), "+fmt(ln.o.l,0)+" cm side along container"
+      : "Row "+(i+1)+" ("+fmt(ln.width,0)+" cm deep): "+ln.n+" across, "+ln.o.stack+" layer(s)")
+      .concat(["Planning estimate — allow lashing/dunnage space. Generated by SIRIUS Cargo Toolkit."])
+  });
+});
+$("t3png").addEventListener("click",()=>{
+  if(!t3last) return;
+  const {cont,r,extra,letters}=t3last;
+  const allIn=r.report.every(v=>v.rem===0);
+  planPNG({
+    title:"CONTAINER LOAD PLAN", sub:"MIXED CARGO PACKING CALCULATION", filetag:"Load-Plan",
+    stats:[
+      ["RESULT",allIn?"ALL FITS":"OVERFLOW",allIn?"#7CE0A0":"#FF9A8F"],
+      ["PCS LOADED",fmt0(r.report.reduce((s,v)=>s+v.placed,0))],
+      ["VOLUME",fmt(r.totVol,2)+" m3 ("+fmt(r.util*100,0)+"%)"],
+      ["WEIGHT",fmt0(r.totWt)+" / "+fmt0(cont.pay)+" kg"],
+      ["FLOOR LENGTH",fmt(r.usedLen/100,2)+" / "+fmt(cont.L/100,2)+" m"]
+    ],
+    head:["ITEM","DIMS CM","REQ","LOADED","LEFT","FLOOR M2","LAYERS"], aligns:["left","left","right","right","right","right","right"],
+    colW:[248,240,120,130,120,140,130],
+    rows:r.report.map(v=>{const e=extra[v.it.id];return [((letters&&letters[v.it.id])||"")+" · "+v.it.name.slice(0,15),v.it.L+"×"+v.it.W+"×"+v.it.H,fmt0(v.it.qty),fmt0(v.placed),fmt0(v.rem),e?fmt(e.floor,1):"—",e?e.layers:"—"];}),
+    canvas:$("t3canvas"),
+    notes:["Stacking capped at "+fmt0(Math.min(cont.stackH||cont.H,cont.H))+" cm. Columns hold one item type; real loaders may top-load and do slightly better.",
+           "Planning estimate — allow lashing/dunnage space. Generated by SIRIUS Cargo Toolkit."]
+  });
+});
+$("t4png").addEventListener("click",()=>{
+  if(!t4last) return;
+  const {cont,r,gross,tare,layerKeys,layers,letters,uldName}=t4last;
+  const allIn=r.report.every(v=>v.rem===0);
+  const gwBuilt=r.totWt+tare;
+  planPNG({
+    title:"ULD BUILD-UP PLAN", sub:uldName.toUpperCase().slice(0,44), filetag:"ULD-Plan",
+    stats:[
+      ["RESULT",allIn?"ALL FITS":"OVERFLOW",allIn?"#7CE0A0":"#FF9A8F"],
+      ["PCS ON ULD",fmt0(r.report.reduce((s,v)=>s+v.placed,0))],
+      ["VOLUME",fmt(r.totVol,2)+" m3 ("+fmt(r.util*100,0)+"%)"],
+      ["GROSS WT",fmt0(gwBuilt)+" / "+fmt0(gross)+" kg", gwBuilt>gross?"#FF9A8F":undefined],
+      ["LAYERS",String(layerKeys.length)]
+    ],
+    head:["ITEM","DIMS CM","REQ","LOADED","LEFT"], aligns:["left","left","right","right","right"],
+    colW:[348,340,140,160,140],
+    rows:r.report.map(v=>[((letters&&letters[v.it.id])||"")+" · "+v.it.name.slice(0,19),v.it.L+"×"+v.it.W+"×"+v.it.H,fmt0(v.it.qty),fmt0(v.placed),fmt0(v.rem)]),
+    canvas:$("t4canvas"),
+    notes: layerKeys.map((k,i)=>"Layer "+(i+1)+" @ "+k+" cm: "+layers[k]+" pcs").slice(0,6)
+      .concat(["Heaviest cartons bottom layer, straight walls, strap every layer, 0 cm overhang.",
+               "Planning estimate — confirm contour/weights with the airline. Generated by SIRIUS Cargo Toolkit."])
+  });
+});
+
+/* ---------- send lines across tabs ---------- */
+$("t1send3").addEventListener("click",()=>{
+  const items=rowsToItems();
+  if(!items.length){ toast("Nothing to send — parse cargo first"); return; }
+  t3state.items=items; t3tbl.render();
+  document.querySelector('nav button[data-tab="t3"]').click(); toast(items.length+" line(s) sent");
+});
+$("t1send4").addEventListener("click",()=>{
+  const items=rowsToItems();
+  if(!items.length){ toast("Nothing to send — parse cargo first"); return; }
+  t4state.items=items; t4tbl.render();
+  document.querySelector('nav button[data-tab="t4"]').click(); toast(items.length+" line(s) sent");
+});
+
+/* ---------- init from storage ---------- */
+(function init(){
+  const s=store.load();
+  document.body.dataset.theme = s.theme || "light";
+  if(s.t1text){ $("t1text").value=s.t1text; }
+  if(s.t1ref) $("t1ref").value=s.t1ref;
+  if(s.t1job) $("t1job").value=s.t1job;
+  if(s.t1by) $("t1by").value=s.t1by;
+  t1parse(); t3tbl.render(); t4tbl.render();
+  if(s.tab && $(s.tab)){ document.querySelector(`nav button[data-tab="${s.tab}"]`)?.click(); }
+})();
+</script>
+</body>
+</html>
